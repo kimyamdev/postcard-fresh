@@ -320,6 +320,9 @@
       {%- comment -%} History-based recs (logged-in; each renders nothing otherwise). {%- endcomment -%}
       {%- render 'cart-recs' -%}
 
+      {%- comment -%} Christmas: "make it a gift" bag upsell (shows over $20). {%- endcomment -%}
+      {%- render 'cart-gift-bag' -%}
+
       <form action="{{ routes.cart_url }}" method="post" id="CartDrawer-Form" class="pc-cart-drawer__footer" novalidate>
         <div class="pc-cart-drawer__footer-inner">
           <div class="pc-cart-drawer__totals">

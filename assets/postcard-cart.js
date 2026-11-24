@@ -183,6 +183,26 @@
     await Promise.all([refreshDrawer(), refreshBag(), refreshCartPage()]);
   }
 
+  // Christmas gift-bag upsell (cart drawer). Mutually-exclusive None/Small/Large.
+  // Keyed by variant id so one /cart/update.js call atomically adds the chosen
+  // bag, removes the other size, and never touches unstable line keys. Adding a
+  // variant at qty 1 that isn't in the cart inserts it; qty 0 removes it.
+  async function setGiftBag(size, smallId, largeId) {
+    const updates = {};
+    updates[smallId] = size === 'small' ? 1 : 0;
+    updates[largeId] = size === 'large' ? 1 : 0;
+    const r = await fetch('/cart/update.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates: updates })
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.description || err.message || 'Could not update gift bag');
+    }
+    await Promise.all([refreshDrawer(), refreshBag(), refreshCartPage()]);
+  }
+
   // Set the same quantity on every line of a Mix & Match bundle in one request,
   // so the 3 items move together. keysCsv is a comma-separated list of line keys.
   async function updateBundle(keysCsv, qty) {
@@ -300,5 +320,5 @@
     pcInitVipCodes();
   }
 
-  window.PostcardCart = { addItem, updateLine, updateBundle, setLinePlan, upgradeLineToPlan, refreshDrawer, refreshCartPage, refreshBag, tryApplyVillaShipping, tryApplyCocoVip };
+  window.PostcardCart = { addItem, updateLine, updateBundle, setGiftBag, setLinePlan, upgradeLineToPlan, refreshDrawer, refreshCartPage, refreshBag, tryApplyVillaShipping, tryApplyCocoVip };
 })();

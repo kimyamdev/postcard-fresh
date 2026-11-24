@@ -1,0 +1,86 @@
+{%- comment -%}
+  Christmas gift-bag upsell for the cart drawer.
+
+  Shows a "Make it a gift" prompt once the qualifying subtotal (everything in
+  the bag EXCEPT the gift bags themselves) is over $20. Single choice:
+  No bag / Small / Large, backed by two real products:
+    - christmas-gift-bag-small
+    - christmas-gift-bag-large
+  The selection is applied via /cart/update.js keyed by variant id (see
+  PostcardCart.setGiftBag), which is atomic and immune to line-key churn.
+{%- endcomment -%}
+
+{%- liquid
+  assign threshold_cents = 2000
+  assign small_prod = all_products['christmas-gift-bag-small']
+  assign large_prod = all_products['christmas-gift-bag-large']
+-%}
+
+{%- if small_prod != blank and large_prod != blank -%}
+  {%- liquid
+    assign qualifying_cents = 0
+    assign gift_bag_size = 'none'
+    for item in cart.items
+      if item.product.tags contains 'gift-bag-addon'
+        if item.product.handle == 'christmas-gift-bag-large'
+          assign gift_bag_size = 'large'
+        elsif item.product.handle == 'christmas-gift-bag-small'
+          assign gift_bag_size = 'small'
+        endif
+      else
+        assign qualifying_cents = qualifying_cents | plus: item.final_line_price
+      endif
+    endfor
+    assign small_vid = small_prod.selected_or_first_available_variant.id
+    assign large_vid = large_prod.selected_or_first_available_variant.id
+  -%}
+
+  {%- if qualifying_cents > threshold_cents -%}
+    <div class="pc-giftbag" data-gift-bag>
+      <div class="pc-giftbag__head">
+        <span class="pc-giftbag__icon" aria-hidden="true">&#127873;</span>
+        <div>
+          <div class="eyebrow pc-giftbag__eyebrow">Make it a gift</div>
+          <div class="pc-giftbag__title">Add a Christmas gift bag</div>
+        </div>
+      </div>
+      <div class="pc-giftbag__opts" role="group" aria-label="Christmas gift bag">
+        <button type="button" class="pc-giftbag__opt{% if gift_bag_size == 'none' %} is-active{% endif %}"
+          aria-pressed="{% if gift_bag_size == 'none' %}true{% else %}false{% endif %}"
+          onclick="window.PostcardCart && window.PostcardCart.setGiftBag('none', {{ small_vid }}, {{ large_vid }})">
+          <span class="pc-giftbag__opt-name">No bag</span>
+          <span class="pc-giftbag__opt-price">&mdash;</span>
+        </button>
+        <button type="button" class="pc-giftbag__opt{% if gift_bag_size == 'small' %} is-active{% endif %}"
+          aria-pressed="{% if gift_bag_size == 'small' %}true{% else %}false{% endif %}"
+          onclick="window.PostcardCart && window.PostcardCart.setGiftBag('small', {{ small_vid }}, {{ large_vid }})">
+          <span class="pc-giftbag__opt-name">Small</span>
+          <span class="pc-giftbag__opt-price">{{ small_prod.price | money }}</span>
+        </button>
+        <button type="button" class="pc-giftbag__opt{% if gift_bag_size == 'large' %} is-active{% endif %}"
+          aria-pressed="{% if gift_bag_size == 'large' %}true{% else %}false{% endif %}"
+          onclick="window.PostcardCart && window.PostcardCart.setGiftBag('large', {{ small_vid }}, {{ large_vid }})">
+          <span class="pc-giftbag__opt-name">Large</span>
+          <span class="pc-giftbag__opt-price">{{ large_prod.price | money }}</span>
+        </button>
+      </div>
+      <div class="pc-giftbag__note">We&rsquo;ll pack your order in it &mdash; ready to give.</div>
+    </div>
+
+    <style>
+      .pc-giftbag{border:1px solid color-mix(in srgb, #E8C36A 55%, transparent);background:color-mix(in srgb, #E8C36A 10%, #FBF6EA);border-radius:14px;padding:14px 16px;margin:4px 0 16px;}
+      .pc-giftbag__head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+      .pc-giftbag__icon{font-size:22px;line-height:1;}
+      .pc-giftbag__eyebrow{color:#9a7b2e;margin:0;}
+      .pc-giftbag__title{font-family:var(--font-headline, var(--font-display, sans-serif));text-transform:uppercase;letter-spacing:.02em;font-size:15px;line-height:1.1;color:#212020;}
+      .pc-giftbag__opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+      .pc-giftbag__opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid rgba(33,32,32,.18);border-radius:10px;background:#fff;cursor:pointer;font:inherit;transition:border-color .12s ease, box-shadow .12s ease, background .12s ease;}
+      .pc-giftbag__opt:hover{border-color:#E8C36A;}
+      .pc-giftbag__opt.is-active{border-color:#33503F;background:color-mix(in srgb, #33503F 8%, #fff);box-shadow:0 0 0 1px #33503F inset;}
+      .pc-giftbag__opt-name{font-weight:600;font-size:13px;color:#212020;}
+      .pc-giftbag__opt-price{font-size:12px;color:#5b5b5b;}
+      .pc-giftbag__opt.is-active .pc-giftbag__opt-price{color:#33503F;}
+      .pc-giftbag__note{font-size:11px;color:#6b6b6b;margin-top:10px;text-align:center;}
+    </style>
+  {%- endif -%}
+{%- endif -%}
