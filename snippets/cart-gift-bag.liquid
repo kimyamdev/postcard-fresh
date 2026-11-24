@@ -1,17 +1,19 @@
 {%- comment -%}
   Christmas gift-bag upsell for the cart drawer.
 
-  Shows a "Make it a gift" prompt once the qualifying subtotal (everything in
-  the bag EXCEPT the gift bags themselves) is over $20. Single choice:
-  No bag / Small / Large, backed by two real products:
+  Mechanic: a free gift bag once the qualifying subtotal (everything in the bag
+  EXCEPT the gift bags themselves) reaches $25. Single choice:
+  No bag / Small / Large, backed by two $0 products (compare-at $3 / $5 so the
+  value shows struck through):
     - christmas-gift-bag-small
     - christmas-gift-bag-large
-  The selection is applied via /cart/update.js keyed by variant id (see
-  PostcardCart.setGiftBag), which is atomic and immune to line-key churn.
+  Below $25 we show a "spend X more" nudge; at/above $25 the free selector.
+  Selection is applied via /cart/update.js keyed by variant id (see
+  PostcardCart.setGiftBag) — atomic and immune to line-key churn.
 {%- endcomment -%}
 
 {%- liquid
-  assign threshold_cents = 2000
+  assign threshold_cents = 2500
   assign small_prod = all_products['christmas-gift-bag-small']
   assign large_prod = all_products['christmas-gift-bag-large']
 -%}
@@ -33,17 +35,32 @@
     endfor
     assign small_vid = small_prod.selected_or_first_available_variant.id
     assign large_vid = large_prod.selected_or_first_available_variant.id
+    assign remaining_cents = threshold_cents | minus: qualifying_cents
+    assign unlocked = false
+    if qualifying_cents >= threshold_cents
+      assign unlocked = true
+    endif
+    comment
+      If a bag is already in the bag, always show the selector (handles the edge
+      where items were removed after unlocking).
+    endcomment
+    if gift_bag_size != 'none'
+      assign unlocked = true
+    endif
   -%}
 
-  {%- if qualifying_cents > threshold_cents -%}
-    <div class="pc-giftbag" data-gift-bag>
-      <div class="pc-giftbag__head">
-        <span class="pc-giftbag__icon" aria-hidden="true">&#127873;</span>
-        <div>
-          <div class="eyebrow pc-giftbag__eyebrow">Make it a gift</div>
-          <div class="pc-giftbag__title">Add a Christmas gift bag</div>
+  <div class="pc-giftbag{% unless unlocked %} pc-giftbag--locked{% endunless %}" data-gift-bag>
+    <div class="pc-giftbag__head">
+      <span class="pc-giftbag__icon" aria-hidden="true">&#127873;</span>
+      <div>
+        <div class="eyebrow pc-giftbag__eyebrow">Make it a gift</div>
+        <div class="pc-giftbag__title">
+          {%- if unlocked -%}Add a free Christmas gift bag{%- else -%}Free Christmas gift bag unlocked at $25{%- endif -%}
         </div>
       </div>
+    </div>
+
+    {%- if unlocked -%}
       <div class="pc-giftbag__opts" role="group" aria-label="Christmas gift bag">
         <button type="button" class="pc-giftbag__opt{% if gift_bag_size == 'none' %} is-active{% endif %}"
           aria-pressed="{% if gift_bag_size == 'none' %}true{% else %}false{% endif %}"
@@ -55,32 +72,41 @@
           aria-pressed="{% if gift_bag_size == 'small' %}true{% else %}false{% endif %}"
           onclick="window.PostcardCart && window.PostcardCart.setGiftBag('small', {{ small_vid }}, {{ large_vid }})">
           <span class="pc-giftbag__opt-name">Small</span>
-          <span class="pc-giftbag__opt-price">{{ small_prod.price | money }}</span>
+          <span class="pc-giftbag__opt-price">{% if small_prod.compare_at_price > 0 %}<s>{{ small_prod.compare_at_price | money }}</s> {% endif %}Free</span>
         </button>
         <button type="button" class="pc-giftbag__opt{% if gift_bag_size == 'large' %} is-active{% endif %}"
           aria-pressed="{% if gift_bag_size == 'large' %}true{% else %}false{% endif %}"
           onclick="window.PostcardCart && window.PostcardCart.setGiftBag('large', {{ small_vid }}, {{ large_vid }})">
           <span class="pc-giftbag__opt-name">Large</span>
-          <span class="pc-giftbag__opt-price">{{ large_prod.price | money }}</span>
+          <span class="pc-giftbag__opt-price">{% if large_prod.compare_at_price > 0 %}<s>{{ large_prod.compare_at_price | money }}</s> {% endif %}Free</span>
         </button>
       </div>
-      <div class="pc-giftbag__note">We&rsquo;ll pack your order in it &mdash; ready to give.</div>
-    </div>
+      <div class="pc-giftbag__note">Yours free &mdash; we&rsquo;ll pack your order in it, ready to give.</div>
+    {%- else -%}
+      <div class="pc-giftbag__lock">
+        Spend <strong>{{ remaining_cents | money }}</strong> more to add a free gift bag.
+      </div>
+    {%- endif -%}
+  </div>
 
-    <style>
-      .pc-giftbag{border:1px solid color-mix(in srgb, #E8C36A 55%, transparent);background:color-mix(in srgb, #E8C36A 10%, #FBF6EA);border-radius:14px;padding:14px 16px;margin:4px 0 16px;}
-      .pc-giftbag__head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-      .pc-giftbag__icon{font-size:22px;line-height:1;}
-      .pc-giftbag__eyebrow{color:#9a7b2e;margin:0;}
-      .pc-giftbag__title{font-family:var(--font-headline, var(--font-display, sans-serif));text-transform:uppercase;letter-spacing:.02em;font-size:15px;line-height:1.1;color:#212020;}
-      .pc-giftbag__opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-      .pc-giftbag__opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid rgba(33,32,32,.18);border-radius:10px;background:#fff;cursor:pointer;font:inherit;transition:border-color .12s ease, box-shadow .12s ease, background .12s ease;}
-      .pc-giftbag__opt:hover{border-color:#E8C36A;}
-      .pc-giftbag__opt.is-active{border-color:#33503F;background:color-mix(in srgb, #33503F 8%, #fff);box-shadow:0 0 0 1px #33503F inset;}
-      .pc-giftbag__opt-name{font-weight:600;font-size:13px;color:#212020;}
-      .pc-giftbag__opt-price{font-size:12px;color:#5b5b5b;}
-      .pc-giftbag__opt.is-active .pc-giftbag__opt-price{color:#33503F;}
-      .pc-giftbag__note{font-size:11px;color:#6b6b6b;margin-top:10px;text-align:center;}
-    </style>
-  {%- endif -%}
+  <style>
+    .pc-giftbag{border:1px solid color-mix(in srgb, #E8C36A 55%, transparent);background:color-mix(in srgb, #E8C36A 10%, #FBF6EA);border-radius:14px;padding:14px 16px;margin:4px 0 16px;}
+    .pc-giftbag--locked{border-style:dashed;}
+    .pc-giftbag__head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+    .pc-giftbag--locked .pc-giftbag__head{margin-bottom:8px;}
+    .pc-giftbag__icon{font-size:22px;line-height:1;}
+    .pc-giftbag__eyebrow{color:#9a7b2e;margin:0;}
+    .pc-giftbag__title{font-family:var(--font-headline, var(--font-display, sans-serif));text-transform:uppercase;letter-spacing:.02em;font-size:15px;line-height:1.1;color:#212020;}
+    .pc-giftbag__opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .pc-giftbag__opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid rgba(33,32,32,.18);border-radius:10px;background:#fff;cursor:pointer;font:inherit;transition:border-color .12s ease, box-shadow .12s ease, background .12s ease;}
+    .pc-giftbag__opt:hover{border-color:#E8C36A;}
+    .pc-giftbag__opt.is-active{border-color:#33503F;background:color-mix(in srgb, #33503F 8%, #fff);box-shadow:0 0 0 1px #33503F inset;}
+    .pc-giftbag__opt-name{font-weight:600;font-size:13px;color:#212020;}
+    .pc-giftbag__opt-price{font-size:12px;color:#5b5b5b;}
+    .pc-giftbag__opt-price s{opacity:.6;margin-right:2px;}
+    .pc-giftbag__opt.is-active .pc-giftbag__opt-price{color:#33503F;}
+    .pc-giftbag__note{font-size:11px;color:#6b6b6b;margin-top:10px;text-align:center;}
+    .pc-giftbag__lock{font-size:12.5px;color:#5b5b5b;}
+    .pc-giftbag__lock strong{color:#33503F;}
+  </style>
 {%- endif -%}
