@@ -19,6 +19,14 @@
     ]
   },
   {
+    "name": "Postcard · Cart recommendations",
+    "settings": [
+      { "type": "paragraph", "content": "Show or hide the recommendation blocks in the cart drawer (logged-in shoppers only). Untick to hide." },
+      { "type": "checkbox", "id": "show_cart_orderagain", "label": "“Order it again” block", "default": true },
+      { "type": "checkbox", "id": "show_cart_world_recs", "label": "“From your fav worlds” block", "default": true }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {

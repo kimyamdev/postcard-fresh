@@ -4,5 +4,9 @@
 {%- endcomment -%}
 {%- render 'cart-promo-coconut' -%}
 {%- render 'cart-coconut-recs', compact: true, limit: 2, columns: 2 -%}
-{%- render 'customer-orderagain-recs', compact: true, limit: 2, columns: 2, heading: 'Order it again' -%}
-{%- render 'customer-world-recs', compact: true, limit: 2, columns: 2, heading: 'From your fav worlds' -%}
+{%- if settings.show_cart_orderagain -%}
+  {%- render 'customer-orderagain-recs', compact: true, limit: 2, columns: 2, heading: 'Order it again' -%}
+{%- endif -%}
+{%- if settings.show_cart_world_recs -%}
+  {%- render 'customer-world-recs', compact: true, limit: 2, columns: 2, heading: 'From your fav worlds' -%}
+{%- endif -%}
