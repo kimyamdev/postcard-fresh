@@ -21,6 +21,35 @@
     };
   }
 
+  // Customer-dismissible rec blocks ("Order it again" / "From your fav worlds").
+  // Clicking the "×" hides that block and remembers the choice in localStorage
+  // (keyed by the block's data-recs-key), so it stays hidden on later visits and
+  // across cart-drawer re-renders. Defined before the singleton guard so it's
+  // always available, like pcShuffleRecs.
+  if (!window.pcDismissRecs) {
+    window.pcDismissRecs = function (btn) {
+      var root = btn.closest('.pc-world-recs');
+      if (!root) return;
+      var key = root.getAttribute('data-recs-key');
+      try { if (key) localStorage.setItem('pc-recs-hidden:' + key, '1'); } catch (e) {}
+      root.style.display = 'none';
+    };
+  }
+  if (!window.pcApplyHiddenRecs) {
+    window.pcApplyHiddenRecs = function (scope) {
+      var nodes = (scope || document).querySelectorAll('.pc-world-recs[data-recs-key]');
+      Array.prototype.forEach.call(nodes, function (el) {
+        var key = el.getAttribute('data-recs-key');
+        try { if (key && localStorage.getItem('pc-recs-hidden:' + key) === '1') el.style.display = 'none'; } catch (e) {}
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { window.pcApplyHiddenRecs(); });
+    } else {
+      window.pcApplyHiddenRecs();
+    }
+  }
+
   if (window.PostcardCart) return;
 
   const CART_DRAWER_SELECTOR = 'cart-drawer';
@@ -49,6 +78,8 @@
     if (window.Alpine && typeof window.Alpine.initTree === 'function') {
       window.Alpine.initTree(curInner);
     }
+
+    if (window.pcApplyHiddenRecs) window.pcApplyHiddenRecs(curInner);
 
     const overlay = drawer.querySelector('#CartDrawer-Overlay');
     if (overlay && typeof drawer.close === 'function') {

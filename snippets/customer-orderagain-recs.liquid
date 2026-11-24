@@ -40,5 +40,5 @@
     {%- endfor -%}
   {%- endcapture -%}
 
-  {%- render 'customer-rec-shell', cards: rec_cards, heading: rec_heading, blurb: blurb, count: rec_count, limit: rec_limit, columns: rec_cols, compact: compact -%}
+  {%- render 'customer-rec-shell', cards: rec_cards, heading: rec_heading, blurb: blurb, count: rec_count, limit: rec_limit, columns: rec_cols, compact: compact, dismissible: dismissible -%}
 {%- endif -%}
