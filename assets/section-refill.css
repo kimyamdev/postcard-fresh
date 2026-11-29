@@ -1,0 +1,114 @@
+/* Postcard — Refill & Repeat (postcard). Loaded only by sections/postcard-refill-trio.liquid.
+   Reuses .stamp-frame .stamp-side .postmark .btn .tlink .h-display .h-typewriter .script
+   .eyebrow .visually-hidden from the design system. */
+.pc-rf {
+  --rf-fg2: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --rf-shadow-md: 5px 5px 0 var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  padding: 96px 32px 104px;
+}
+.pc-rf__inner { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 56px; }
+
+/* Intro */
+.pc-rf__intro { max-width: 720px; text-align: center; display: flex; flex-direction: column; gap: 16px; }
+.pc-rf__title { font-size: 64px; line-height: 0.96; margin: 0; }
+.pc-rf__lede { margin: 0; font-size: 18px; line-height: 1.55; color: var(--rf-fg2); }
+
+/* Postcard */
+.pc-rf__postcard {
+  width: 100%; display: flex; flex-wrap: wrap;
+  background: var(--color-bg-card); border: 1.5px solid var(--color-ink);
+  box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink));
+}
+
+/* Front */
+.pc-rf__front { position: relative; flex: 1 1 460px; min-height: 560px; border-right: 1.5px solid var(--color-ink); overflow: hidden; }
+.pc-rf__front .pc-rf-illo--front,
+.pc-rf__front-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-rf__greet {
+  position: absolute; left: 20px; bottom: 20px; z-index: 2;
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--color-yellow); border: 1.5px solid var(--color-ink); padding: 10px 14px 8px;
+}
+.pc-rf__greet-eyebrow { font-family: var(--font-display); font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; }
+.pc-rf__greet-title { font-size: 34px; line-height: 0.9; }
+
+/* Back */
+.pc-rf__back { position: relative; flex: 1 1 520px; display: flex; flex-direction: column; gap: 22px; padding: 36px 40px 32px; }
+.pc-rf__back-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.pc-rf__back-labels { display: flex; flex-direction: column; gap: 4px; }
+.pc-rf__back-label { font-family: var(--font-display); font-size: 13px; text-transform: uppercase; letter-spacing: 0.4em; }
+.pc-rf__back-sub { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-fg2); }
+
+/* Stamp + overlapping postmark */
+.pc-rf__stampwrap { position: relative; flex: 0 0 auto; }
+.pc-rf__stamp { display: block; width: 104px; height: 128px; padding: 8px; box-shadow: var(--shadow-stamp); }
+.pc-rf__stamp .pc-rf-illo--pour { width: 100%; height: 100%; display: block; }
+.pc-rf__postmark {
+  position: absolute; left: -64px; top: 52px; z-index: 2;
+  width: 92px; height: 92px; font-size: 8px; line-height: 1.2; padding: 6px;
+  background: rgba(248, 246, 237, 0.82);
+}
+
+/* Steps */
+.pc-rf__steps { list-style: none; margin: 0; padding: 0; }
+.pc-rf__step { display: flex; align-items: baseline; gap: 18px; padding: 14px 0; border-bottom: 1px dotted var(--color-ink); }
+.pc-rf__num { flex: 0 0 40px; font-size: 28px; line-height: 1; }
+.pc-rf__step-copy { display: flex; flex-direction: column; gap: 4px; }
+.pc-rf__step-h { font-size: 22px; }
+.pc-rf__step-p { font-size: 14px; line-height: 1.5; color: var(--rf-fg2); }
+
+/* Sign-off */
+.pc-rf__signoff { margin: 0; font-size: 36px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; }
+
+/* Actions */
+.pc-rf__actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding-top: 20px; border-top: 1.5px dashed var(--color-ink); }
+/* Keep the .tlink underline tight under the text (base padding dropped it too low). */
+.pc-rf__tlink { line-height: 1.1; padding-top: 0; padding-bottom: 2px; }
+.pc-rf__cta:focus-visible,
+.pc-rf__tlink:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+
+/* SVG illustration — remap hex fills/strokes to theme tokens (CSS vars can't go in
+   SVG presentation attributes; attribute selectors override them via the CSS property).
+   Scoped to .pc-rf-illo so no other SVG on the page is affected. */
+.pc-rf-illo [fill="#212020"] { fill: var(--color-ink); }
+.pc-rf-illo [stroke="#212020"] { stroke: var(--color-ink); }
+.pc-rf-illo [fill="#FFB233"] { fill: var(--color-yellow); }
+.pc-rf-illo [fill="#80B1C7"] { fill: var(--color-blue); }
+.pc-rf-illo [stroke="#80B1C7"] { stroke: var(--color-blue); }
+.pc-rf-illo [fill="#FFFDF4"] { fill: var(--color-bg-card); }
+.pc-rf-illo [fill="#F2EEDD"] { fill: var(--color-bg-warm); }
+.pc-rf-illo [fill="#F8F6ED"] { fill: var(--color-bg); }
+.pc-rf-illo [stroke="#F8F6ED"] { stroke: var(--color-bg); }
+
+/* Mobile */
+@media (max-width: 749px) {
+  .pc-rf { padding: 64px 20px 72px; }
+  .pc-rf__inner { gap: 40px; }
+  .pc-rf__title { font-size: 48px; }
+  .pc-rf__lede { font-size: 16px; }
+
+  .pc-rf__postcard { flex-direction: column; box-shadow: var(--rf-shadow-md); }
+  .pc-rf__front { flex: 1 1 auto; min-height: 0; height: 300px; border-right: 0; border-bottom: 1.5px solid var(--color-ink); }
+  .pc-rf__greet { left: 14px; bottom: 14px; }
+  .pc-rf__greet-title { font-size: 26px; }
+
+  .pc-rf__back { flex: 1 1 auto; padding: 24px 20px 22px; }
+  /* Keep the labels clear of the overlapping postmark on narrow screens. */
+  .pc-rf__back-labels { max-width: 54%; }
+  .pc-rf__back-sub { letter-spacing: 0.1em; }
+  .pc-rf__stamp { width: 78px; height: 96px; padding: 6px; }
+  .pc-rf__postmark { width: 74px; height: 74px; font-size: 7px; left: -52px; top: 40px; }
+  .pc-rf__num { flex-basis: 30px; font-size: 24px; }
+  .pc-rf__step-h { font-size: 19px; }
+  .pc-rf__signoff { font-size: 30px; }
+
+  .pc-rf__actions { flex-direction: column; align-items: stretch; gap: 16px; }
+  .pc-rf__cta { min-height: 48px; justify-content: center; }
+  .pc-rf__tlink { align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-rf__postcard { box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); }
+}
