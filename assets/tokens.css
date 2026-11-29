@@ -9,7 +9,7 @@
   --color-line: rgba(33, 32, 32, 0.18);
   --color-line-soft: rgba(33, 32, 32, 0.10);
   --color-bg-card: #FFFDF4;
-  --color-season-green: #394C45; /* Christmas 2026 ground (seasonal banner) */
+  --color-season-red: #8E2A2A; /* Christmas 2026 ground (seasonal banner) */
 
   /* World accents (page-level override via --world-color) */
   --world-color: #E8C36A;       /* default Hotel Lobby */

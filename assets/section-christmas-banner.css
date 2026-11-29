@@ -3,7 +3,7 @@
    seasonal token --color-season-green in tokens.css. */
 .xm {
   position: relative; overflow: hidden;
-  background: var(--color-season-green); color: var(--color-bg);
+  background: var(--color-season-red); color: var(--color-bg);
   padding: 112px 32px 120px;
   --fall: 720px;
 }
@@ -15,8 +15,8 @@
 .xm__script { color: var(--color-yellow); font-family: var(--font-script); font-size: 60px; line-height: 1; transform: rotate(-3deg); margin: 0; }
 .xm__heading { color: var(--color-bg); font-size: clamp(64px, 8.5vw, 104px); line-height: 0.95; margin: 4px 0 0; }
 .xm__text { margin: 10px 0 0; font-family: var(--font-body); font-size: 18px; line-height: 1.6; color: rgba(248, 246, 237, 0.88); max-width: 620px; }
-.xm__cta { margin-top: 22px; box-shadow: 3px 3px 0 var(--color-bg); }
-.xm__cta:hover { box-shadow: 5px 5px 0 var(--color-bg); }
+.xm__cta { margin-top: 22px; background: var(--color-bg); box-shadow: 3px 3px 0 var(--color-ink); }
+.xm__cta:hover { box-shadow: 5px 5px 0 var(--color-ink); }
 .xm__cta:focus-visible { outline: 3px solid var(--color-bg); outline-offset: 3px; }
 
 /* Deadline postmark */
