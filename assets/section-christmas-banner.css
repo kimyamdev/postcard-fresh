@@ -1,0 +1,71 @@
+/* Postcard — Christmas Market banner. Loaded only by sections/postcard-christmas-banner.liquid.
+   Reuses .btn .eyebrow .script .h-display from the design system; colour comes from the
+   seasonal token --color-season-red in tokens.css. */
+.xm {
+  position: relative; overflow: hidden;
+  background: var(--color-season-red); color: var(--color-bg);
+  padding: 112px 32px 120px;
+  --fall: 720px;
+}
+.xm__container { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+
+/* Content */
+.xm__content { max-width: 760px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.xm__eyebrow { color: var(--color-yellow); opacity: 1; margin: 0; }
+.xm__script { color: var(--color-yellow); font-family: var(--font-script); font-size: 60px; line-height: 1; transform: rotate(-3deg); margin: 0; }
+.xm__heading { color: var(--color-bg); font-size: clamp(64px, 8.5vw, 104px); line-height: 0.95; margin: 4px 0 0; }
+.xm__text { margin: 10px 0 0; font-family: var(--font-body); font-size: 18px; line-height: 1.6; color: rgba(248, 246, 237, 0.88); max-width: 620px; }
+.xm__cta { margin-top: 22px; background: var(--color-bg); box-shadow: 3px 3px 0 var(--color-ink); }
+.xm__cta:hover { box-shadow: 5px 5px 0 var(--color-ink); }
+.xm__cta:focus-visible { outline: 3px solid var(--color-bg); outline-offset: 3px; }
+
+/* Deadline postmark */
+.xm__postmark { position: absolute; right: 0; top: -24px; z-index: 2; display: flex; align-items: center; transform: rotate(-9deg); }
+.xm__waves { flex: 0 0 auto; width: 110px; height: 55px; margin-right: -14px; }
+.xm__waves path { fill: none; stroke: var(--color-yellow); stroke-width: 2.5; }
+.xm__seal {
+  position: relative; width: 176px; height: 176px; flex: 0 0 auto;
+  border-radius: var(--radius-pill); background: var(--color-yellow); border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 0 18px; color: var(--color-ink);
+}
+.xm__ring { position: absolute; inset: 7px; border: 1.5px dashed var(--color-ink); border-radius: var(--radius-pill); }
+.xm__plabel { position: relative; font-family: var(--font-display); font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; line-height: 1.25; }
+.xm__pdate { position: relative; font-family: var(--font-headline); font-size: 26px; line-height: 1; margin-top: 4px; }
+
+/* Falling snow */
+.xm__snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.xm-flake { position: absolute; top: -40px; pointer-events: none; animation: xm-fall linear infinite; }
+.xm-flake svg { display: block; width: 100%; height: 100%; }
+.xm-flake path { stroke: var(--color-bg); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+@keyframes xm-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); }
+  50% { transform: translate3d(18px, calc(var(--fall) / 2), 0) rotate(90deg); }
+  100% { transform: translate3d(-6px, var(--fall), 0) rotate(180deg); }
+}
+
+/* Postmark leaves its absolute slot below 990px and sits centred above the content. */
+@media (max-width: 989px) {
+  .xm__postmark { position: static; margin: 0 auto 8px; }
+}
+
+/* Mobile */
+@media (max-width: 749px) {
+  .xm { padding: 64px 20px 76px; --fall: 900px; }
+  .xm__script { font-size: 40px; }
+  .xm__heading { font-size: 64px; }
+  .xm__text { font-size: 16px; }
+  .xm__cta { display: flex; width: 100%; justify-content: center; min-height: 50px; }
+  .xm__waves { width: 64px; height: 32px; }
+  .xm__seal { width: 132px; height: 132px; padding: 0 10px; }
+  .xm__plabel { font-size: 9px; }
+  .xm__pdate { font-size: 20px; }
+  /* 16 → 10 flakes on mobile */
+  .xm__snow .xm-flake:nth-child(n+11) { display: none; }
+}
+
+/* Reduced motion: keep the snow, just make it static (spread across the band). */
+@media (prefers-reduced-motion: reduce) {
+  .xm-flake { animation: none; top: var(--static-top, 20%); }
+}
