@@ -1,6 +1,6 @@
 /* Postcard — Christmas Market banner. Loaded only by sections/postcard-christmas-banner.liquid.
    Reuses .btn .eyebrow .script .h-display from the design system; colour comes from the
-   seasonal token --color-season-green in tokens.css. */
+   seasonal token --color-season-red in tokens.css. */
 .xm {
   position: relative; overflow: hidden;
   background: var(--color-season-red); color: var(--color-bg);
