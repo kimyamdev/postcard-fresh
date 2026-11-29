@@ -1,0 +1,235 @@
+{%- comment -%}
+  Merch pair — reusable two-up merch-drop block (day / night themed product cards).
+  World name + scent family come from the postcard.world metaobject; tagline falls
+  back to the first paragraph of the product description. Add to bag reuses the theme
+  cart (pc-pdp-buy__form -> postcard-cart.js -> drawer).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+-%}
+{{ 'section-merch-pair.css' | asset_url | stylesheet_tag }}
+
+<section class="pc-mp">
+  <div class="pc-mp__inner">
+    <header class="pc-mp__header">
+      <div class="pc-mp__head-copy">
+        {%- if s.eyebrow != blank -%}<p class="eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="h-display pc-mp__title">{{ s.heading | escape }}</h2>{%- endif -%}
+        {%- if s.subheading != blank -%}<p class="pc-mp__sub">{{ s.subheading | escape }}</p>{%- endif -%}
+        {%- if s.limited_note != blank -%}<p class="eyebrow pc-mp__limited">{{ s.limited_note | escape }}</p>{%- endif -%}
+      </div>
+      {%- if s.show_postmark and s.postmark_text != blank -%}
+        <span class="postmark postmark--yellow pc-mp__postmark" aria-hidden="true">{{ s.postmark_text }}</span>
+      {%- endif -%}
+    </header>
+
+    <div class="pc-mp__cards">
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'product' -%}{%- continue -%}{%- endif -%}
+        {%- assign p = block.settings.product -%}
+        {%- assign theme = block.settings.theme | default: 'day' -%}
+        {%- if p == blank -%}
+          <article class="pc-mp-card pc-mp-card--{{ theme }}" {{ block.shopify_attributes }}>
+            <div class="pc-mp-card__body"><p class="pc-mp-card__tag">Pick a product for this card in the theme editor.</p></div>
+          </article>
+          {%- continue -%}
+        {%- endif -%}
+        {%- liquid
+          assign w = p.metafields.postcard.world.value
+          assign world_name = ''
+          assign world_family = ''
+          if w
+            assign world_name = w.name
+            assign world_family = w.family
+          endif
+
+          assign eyebrow_txt = world_name
+          if world_family != blank
+            assign eyebrow_txt = world_name | append: ' · ' | append: world_family
+          endif
+
+          assign tagline = p.metafields.descriptors.subtitle.value
+          if tagline == blank
+            assign tagline = p.description | split: '</p>' | first | strip_html | strip
+          endif
+
+          assign lifestyle = block.settings.lifestyle_image | default: p.featured_image
+          assign pol_img = block.settings.polaroid_image
+          if pol_img == blank
+            assign pol_img = p.images[1] | default: p.featured_image
+          endif
+
+          assign caption = block.settings.caption
+          if caption == blank
+            assign caption = world_name | downcase
+          endif
+
+          assign badge_txt = block.settings.badge_text
+          if badge_txt == blank
+            if theme == 'night'
+              assign badge_txt = 'By night<br>· in ·'
+            else
+              assign badge_txt = 'By day<br>· out ·'
+            endif
+          endif
+
+          assign variant = p.selected_or_first_available_variant
+          assign avail_count = 0
+          for v in p.variants
+            if v.available
+              assign avail_count = avail_count | plus: 1
+            endif
+          endfor
+
+          assign life_alt = lifestyle.alt | default: p.title
+        -%}
+        <article class="pc-mp-card pc-mp-card--{{ theme }}" {{ block.shopify_attributes }}>
+          <div class="pc-mp-card__well">
+            <div class="pc-mp-card__photo">
+              {%- if lifestyle -%}
+                {{ lifestyle | image_url: width: 1200 | image_tag: widths: '400, 600, 800, 1200', sizes: '(max-width: 749px) 92vw, 44vw', loading: 'lazy', alt: life_alt, class: 'pc-mp-card__img' }}
+              {%- else -%}
+                <div class="ph pc-mp-card__img">{{ p.title | escape }}</div>
+              {%- endif -%}
+              {%- if badge_txt != blank -%}
+                <span class="postmark pc-mp-card__badge {% if theme == 'night' %}postmark--ink{% else %}postmark--yellow{% endif %}" aria-hidden="true">{{ badge_txt }}</span>
+              {%- endif -%}
+            </div>
+            {%- if pol_img -%}
+              <span class="pc-mp-card__polaroid" aria-hidden="true">
+                <span class="pc-mp-card__polaroid-img">
+                  {{ pol_img | image_url: width: 300 | image_tag: widths: '150, 300', sizes: '150px', loading: 'lazy', alt: '', class: 'pc-mp-card__polaroid-pic' }}
+                </span>
+                {%- if caption != blank -%}<span class="pc-mp-card__polaroid-cap script">{{ caption }}</span>{%- endif -%}
+              </span>
+            {%- endif -%}
+          </div>
+
+          <div class="pc-mp-card__body">
+            {%- if eyebrow_txt != blank -%}<p class="eyebrow">{{ eyebrow_txt }}</p>{%- endif -%}
+            <h3 class="h-typewriter pc-mp-card__name"><a href="{{ p.url }}">{{ p.title }}</a></h3>
+            {%- if tagline != blank -%}<p class="pc-mp-card__tag">{{ tagline }}</p>{%- endif -%}
+            {%- if block.settings.chips != blank -%}
+              <div class="pc-mp-card__chips" aria-hidden="true">
+                {%- assign chips = block.settings.chips | split: ',' -%}
+                {%- for chip in chips limit: 3 -%}<span class="pc-mp-card__chip">{{ chip | strip }}</span>{%- endfor -%}
+              </div>
+            {%- endif -%}
+            <div class="pc-mp-card__buy">
+              <span class="pc-mp-card__price">{% if p.price_varies %}From {{ p.price_min | money }}{% else %}{{ p.price | money }}{% endif %}</span>
+              {%- if p.available == false -%}
+                <button class="btn btn--small pc-mp-card__add" type="button" disabled>Sold out</button>
+              {%- elsif avail_count > 1 -%}
+                <a class="btn btn--small pc-mp-card__add" href="{{ p.url }}">Choose size</a>
+              {%- else -%}
+                <form class="pc-mp-card__form pc-pdp-buy__form" action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" data-product-title="{{ p.title | escape }}">
+                  <input type="hidden" name="id" value="{{ variant.id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button class="btn btn--small pc-mp-card__add" type="submit" name="add" data-add data-add-label="Add to bag" aria-label="Add {{ p.title | escape }} to bag">Add to bag</button>
+                </form>
+              {%- endif -%}
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    {%- if s.show_details and s.details != blank -%}
+      <div class="pc-mp__details">
+        <div class="pc-mp__detail pc-mp__detail--head">
+          {%- if s.details_heading != blank -%}<p class="eyebrow">{{ s.details_heading | escape }}</p>{%- endif -%}
+          {%- if s.details_script != blank -%}<p class="script pc-mp__detail-script">{{ s.details_script | escape }}</p>{%- endif -%}
+        </div>
+        {%- assign rows = s.details | newline_to_br | split: '<br />' -%}
+        {%- for row in rows -%}
+          {%- assign row = row | strip -%}
+          {%- if row == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign parts = row | split: '—' -%}
+          <div class="pc-mp__detail">
+            {%- if parts.size > 1 -%}
+              <p class="pc-mp__detail-label">{{ parts[0] | strip }}</p>
+              <p class="pc-mp__detail-text">{{ parts | slice: 1, 10 | join: '—' | strip }}</p>
+            {%- else -%}
+              <p class="pc-mp__detail-text">{{ row }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+(function () {
+  // "Added ✓" feedback. postcard-cart.js dispatches pc-just-added after a
+  // successful add (and restores the button text in its own finally block), so
+  // set our label just after, on a short timeout.
+  if (window.pcMerchPairAdded) return;
+  window.pcMerchPairAdded = true;
+  window.addEventListener('pc-just-added', function (e) {
+    var title = e.detail && e.detail.product_title;
+    if (!title) return;
+    var sel = window.CSS && CSS.escape ? CSS.escape(title) : title;
+    document.querySelectorAll('.pc-mp-card__form[data-product-title="' + sel + '"]').forEach(function (f) {
+      var btn = f.querySelector('[data-add]');
+      if (!btn) return;
+      setTimeout(function () {
+        btn.classList.add('is-added');
+        btn.textContent = 'Added ✓';
+        clearTimeout(btn._pcT);
+        btn._pcT = setTimeout(function () {
+          btn.classList.remove('is-added');
+          btn.textContent = btn.getAttribute('data-add-label') || 'Add to bag';
+        }, 2000);
+      }, 60);
+    });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Merch pair",
+  "tag": "section",
+  "class": "section-merch-pair",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Merch drop · Cotton crew socks" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Socks for both ends of the day." },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Two worlds, knitted into cotton: one for the long way home, one for absolutely nowhere else to be." },
+    { "type": "checkbox", "id": "show_postmark", "label": "Show header postmark", "default": true },
+    { "type": "text", "id": "postmark_text", "label": "Header postmark text", "default": "Day<br>· & ·<br>Night", "info": "Use <br> for line breaks." },
+    { "type": "text", "id": "limited_note", "label": "Limited-edition note", "info": "Optional. Hidden when empty. For limited drops, e.g. 'Limited run of 200'." },
+
+    { "type": "header", "content": "Details strip" },
+    { "type": "checkbox", "id": "show_details", "label": "Show details strip", "default": true },
+    { "type": "text", "id": "details_heading", "label": "Details eyebrow", "default": "The little details" },
+    { "type": "text", "id": "details_script", "label": "Details script line", "default": "for both worlds" },
+    { "type": "textarea", "id": "details", "label": "Details", "default": "80% Cotton — Soft and breathable for all-day comfort.\n15% Polyester + 5% Spandex — Stretch for a fit that holds its shape.\nMedium weight — Cushioned without feeling bulky. Machine wash cold · Tumble dry low.", "info": "One per line, as 'Label — text' (em dash)." }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product card",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "select", "id": "theme", "label": "Card theme", "default": "day", "options": [ { "value": "day", "label": "Day (light)" }, { "value": "night", "label": "Night (dark)" } ] },
+        { "type": "text", "id": "badge_text", "label": "Badge postmark text", "info": "Use <br> for line breaks. Defaults to 'By day / out' or 'By night / in' based on the card theme." },
+        { "type": "image_picker", "id": "lifestyle_image", "label": "Lifestyle image", "info": "Falls back to the product's featured image." },
+        { "type": "image_picker", "id": "polaroid_image", "label": "Polaroid image", "info": "Square crop. Falls back to the product's 2nd image." },
+        { "type": "text", "id": "caption", "label": "Polaroid caption", "info": "Defaults to the product's world name, lowercase." },
+        { "type": "text", "id": "chips", "label": "Chips", "info": "Up to 3, comma-separated. Hidden on mobile." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Merch pair",
+      "blocks": [
+        { "type": "product", "settings": { "theme": "day" } },
+        { "type": "product", "settings": { "theme": "night" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

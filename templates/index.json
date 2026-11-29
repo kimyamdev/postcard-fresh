@@ -254,6 +254,44 @@
         "see_all_url": ""
       }
     },
+    "merch_pair": {
+      "type": "merch-pair",
+      "blocks": {
+        "day": {
+          "type": "product",
+          "settings": {
+            "product": "wild-flowers-cotton-crew-socks",
+            "theme": "day",
+            "badge_text": "",
+            "caption": "",
+            "chips": "80% cotton, Medium weight, Everyday"
+          }
+        },
+        "night": {
+          "type": "product",
+          "settings": {
+            "product": "moon-bloom-cotton-crew-socks",
+            "theme": "night",
+            "badge_text": "",
+            "caption": "",
+            "chips": "80% cotton, Medium weight, Bedtime"
+          }
+        }
+      },
+      "block_order": ["day", "night"],
+      "settings": {
+        "eyebrow": "Merch drop · Cotton crew socks",
+        "heading": "Socks for both ends of the day.",
+        "subheading": "Two worlds, knitted into cotton: one for the long way home, one for absolutely nowhere else to be.",
+        "show_postmark": true,
+        "postmark_text": "Day<br>· & ·<br>Night",
+        "limited_note": "",
+        "show_details": true,
+        "details_heading": "The little details",
+        "details_script": "for both worlds",
+        "details": "80% Cotton — Soft and breathable for all-day comfort.\n15% Polyester + 5% Spandex — Stretch for a fit that holds its shape.\nMedium weight — Cushioned without feeling bulky. Machine wash cold · Tumble dry low."
+      }
+    },
     "world_of_the_month": {
       "type": "postcard-world-of-the-month",
       "blocks": {
@@ -408,6 +446,7 @@
     "coconut_promo",
     "worlds_quick",
     "bestsellers",
+    "merch_pair",
     "world_of_the_month",
     "refill_trio",
     "brand_belief"
