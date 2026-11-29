@@ -49,7 +49,7 @@
     <div class="pc-bsr__grid"{% if use_collection and random_per_visit %} data-bestsellers-shuffle{% endif %} data-bs-show="{{ show_n }}">
       {%- if use_collection and random_per_visit -%}
         {%- for p in coll.products limit: pool_size -%}
-          {%- render 'bestseller-card', product: p, rank: forloop.index, s: s -%}
+          {%- render 'bestseller-card', product: p, rank: forloop.index, s: s, eager: forloop.first -%}
         {%- endfor -%}
       {%- elsif use_collection -%}
         {%- assign emitted = 0 -%}
@@ -57,10 +57,12 @@
           {%- if forloop.index0 < offset -%}{%- continue -%}{%- endif -%}
           {%- if emitted >= show_n -%}{%- break -%}{%- endif -%}
           {%- assign emitted = emitted | plus: 1 -%}
-          {%- render 'bestseller-card', product: p, rank: emitted, s: s -%}
+          {%- assign is_eager = false -%}
+          {%- if emitted == 1 -%}{%- assign is_eager = true -%}{%- endif -%}
+          {%- render 'bestseller-card', product: p, rank: emitted, s: s, eager: is_eager -%}
         {%- endfor -%}
       {%- else -%}
-        {%- if s.product_1 != blank -%}{%- render 'bestseller-card', product: s.product_1, rank: 1, s: s -%}{%- endif -%}
+        {%- if s.product_1 != blank -%}{%- render 'bestseller-card', product: s.product_1, rank: 1, s: s, eager: true -%}{%- endif -%}
         {%- if s.product_2 != blank -%}{%- render 'bestseller-card', product: s.product_2, rank: 2, s: s -%}{%- endif -%}
         {%- if s.product_3 != blank -%}{%- render 'bestseller-card', product: s.product_3, rank: 3, s: s -%}{%- endif -%}
       {%- endif -%}
@@ -99,9 +101,11 @@
         // Renumber the visible cards so the ranks read as sequential display
         // numbers (01, 02, 03…) regardless of their position in the pool.
         var pad = function (i) { return ('0' + i).slice(-2); };
+        var tilts = ['-1.5deg', '1deg', '-0.5deg'];
         Array.prototype.slice.call(grid.children).slice(0, n).forEach(function (c, idx) {
           var rb = c.querySelector('.pc-bsr-card__rank b');
           if (rb) rb.textContent = pad(idx + 1);
+          c.style.setProperty('--tilt', tilts[idx % 3]);
           var sr = c.querySelector('.visually-hidden');
           if (sr && /Best-seller number/.test(sr.textContent)) sr.textContent = 'Best-seller number ' + (idx + 1);
         });

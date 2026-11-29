@@ -1,5 +1,5 @@
-/* Postcard — Best-sellers (stamp cards). Loaded only by sections/postcard-bestsellers.liquid.
-   Uses design tokens from tokens.css (--color-*, --font-*, --shadow-stamp*). */
+/* Postcard — Best-sellers (polaroid cards). Loaded only by sections/postcard-bestsellers.liquid.
+   Uses design tokens from tokens.css (--color-*, --font-*, --shadow-stamp*, --color-line). */
 .pc-bsr {
   --bs-fg2: color-mix(in srgb, var(--color-ink) 72%, transparent);
   --bs-dot: color-mix(in srgb, var(--color-ink) 50%, transparent);
@@ -15,16 +15,13 @@
 .pc-bsr__title { font-size: 64px; line-height: 0.96; margin: 0; }
 .pc-bsr__sub { margin: 0; max-width: 520px; font-size: 17px; line-height: 1.6; color: var(--bs-fg2); }
 .pc-bsr__head-aside { display: flex; align-items: flex-end; gap: 28px; }
-
-/* Postmarks (round stamp badges) */
-.pc-bsr__postmark, .pc-bsr-card__rank {
+.pc-bsr__postmark {
   display: flex; align-items: center; justify-content: center; text-align: center;
-  border-radius: 50%; border: 1.5px solid var(--color-ink);
-  font-family: var(--font-display); text-transform: uppercase; line-height: 1.25;
+  width: 96px; height: 96px; flex: 0 0 96px; border-radius: 50%; border: 1.5px solid var(--color-ink);
+  background: var(--color-yellow); font-family: var(--font-display); text-transform: uppercase;
+  line-height: 1.25; font-size: 10px; letter-spacing: 0.08em; transform: rotate(-7deg);
 }
-.pc-bsr__postmark { width: 96px; height: 96px; flex: 0 0 96px; background: var(--color-yellow); font-size: 10px; letter-spacing: 0.08em; transform: rotate(-7deg); }
-.pc-bsr-card__rank { width: 64px; height: 64px; background: color-mix(in srgb, var(--color-bg) 78%, transparent); font-size: 12px; letter-spacing: 0.06em; transform: rotate(-5deg); backdrop-filter: saturate(1) blur(0.5px); }
-.pc-bsr-card__rank b { font-family: var(--font-headline); font-size: 17px; letter-spacing: 0.02em; }
+.pc-bsr__seeall { white-space: nowrap; }
 
 /* Dashed rule between header and grid */
 .pc-bsr__rule { border: 0; border-top: 1.5px dashed var(--color-ink); margin: 0; }
@@ -36,32 +33,34 @@
 .pc-bsr__grid[data-bs-show="6"] > :nth-child(n+7) { display: none; }
 .pc-bsr__grid[data-bs-show="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-/* Card */
+/* Polaroid card */
 .pc-bsr-card { display: flex; flex-direction: column; gap: 20px; }
 .pc-bsr-card__frame {
-  position: relative; display: block; padding: 12px; background: var(--color-bg-card);
-  border: 1.5px solid var(--color-ink); box-shadow: var(--shadow-stamp, 4px 4px 0 var(--color-ink));
+  position: relative; display: block; padding: 16px 16px 0;
+  background: var(--color-bg-card); border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-stamp, 4px 4px 0 var(--color-ink));
+  transform: rotate(var(--tilt, 0deg));
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.pc-bsr-card__frame:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--color-ink); }
+.pc-bsr-card__frame:hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: 5px 5px 0 var(--color-ink); }
 .pc-bsr-card__frame:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
-/* Perforated stamp edge (top + bottom), self-contained. */
-.pc-bsr-card__frame::before, .pc-bsr-card__frame::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 10px; pointer-events: none;
-  background-image: radial-gradient(circle at 6px 5px, var(--color-bg) 4px, transparent 4.5px);
-  background-size: 12px 10px; background-repeat: repeat-x;
+.pc-bsr-card__tape {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2;
+  width: 104px; height: 26px; background: rgba(255, 178, 51, 0.55);
+  border-left: 1px dashed rgba(33, 32, 32, 0.25); border-right: 1px dashed rgba(33, 32, 32, 0.25);
 }
-.pc-bsr-card__frame::before { top: -5px; }
-.pc-bsr-card__frame::after { bottom: -5px; }
-.pc-bsr-card__imgwrap { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; }
-.pc-bsr-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.pc-bsr-card__photo { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.pc-bsr-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pc-bsr-card__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--w, #E8C36A) 20%, var(--color-bg-card)); font-family: var(--font-display); font-size: 12px; color: var(--bs-fg2); }
-.pc-bsr-card__rank { position: absolute; top: 14px; left: 14px; z-index: 2; }
 .pc-bsr-card__refill {
-  position: absolute; right: 14px; bottom: 14px; z-index: 2;
+  position: absolute; right: 12px; bottom: 12px; z-index: 2;
   background: var(--color-yellow); color: var(--color-ink); border: 1px solid var(--color-ink);
   font-family: var(--font-display); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px;
 }
+.pc-bsr-card__caption { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+.pc-bsr-card__world { font-family: var(--font-script); font-size: 34px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; color: var(--color-ink); }
+.pc-bsr-card__rank { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: var(--bs-fg2); }
+.pc-bsr-card__rank b { font-weight: inherit; color: var(--color-ink); }
 
 /* Meta */
 .pc-bsr-card__meta { display: flex; flex-direction: column; gap: 8px; }
@@ -71,8 +70,7 @@
 .pc-bsr-card__name { font-family: var(--font-display); font-size: 24px; line-height: 1.12; margin: 0; }
 .pc-bsr-card__name a { color: inherit; text-decoration: none; }
 .pc-bsr-card__name a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.pc-bsr-card__family { align-self: flex-start; border: 1.5px solid var(--color-ink); border-radius: 999px; padding: 3px 11px; font-family: var(--font-display); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.pc-bsr-card__tag { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--bs-fg2); }
+.pc-bsr-card__tag { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--bs-fg2); }
 
 /* Buy row */
 .pc-bsr-card__buy { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--color-ink); padding-top: 16px; }
@@ -82,8 +80,7 @@
 .pc-bsr-card__add[disabled] { background: color-mix(in srgb, var(--color-ink) 22%, var(--color-bg)); box-shadow: none; cursor: not-allowed; }
 .pc-bsr-card__add.is-added { background: var(--color-ink); color: var(--color-bg); }
 
-/* See-all + refill strip */
-.pc-bsr__seeall { white-space: nowrap; }
+/* Refill strip */
 .pc-bsr__refill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border: 1.5px dashed var(--color-ink); padding: 14px 18px; font-size: 14px; }
 .pc-bsr__refill a { color: inherit; }
 .pc-bsr__railfoot { display: none; }
@@ -101,6 +98,11 @@
   .pc-bsr__grid { display: flex; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding: 8px 20px 12px; scroll-padding-left: 20px; scrollbar-width: none; }
   .pc-bsr__grid::-webkit-scrollbar { display: none; }
   .pc-bsr-card { flex: 0 0 290px; scroll-snap-align: start; }
+  .pc-bsr-card__frame { padding: 12px 12px 0; }
+  .pc-bsr-card__frame:hover { transform: rotate(var(--tilt, 0deg)); box-shadow: var(--shadow-stamp, 4px 4px 0 var(--color-ink)); }
+  .pc-bsr-card__tape { width: 84px; height: 22px; top: -11px; }
+  .pc-bsr-card__caption { height: 60px; }
+  .pc-bsr-card__world { font-size: 28px; }
   .pc-bsr-card__add, .pc-bsr-card__choose { min-height: 44px; }
   .pc-bsr__railfoot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; }
   .pc-bsr__dots { display: flex; gap: 6px; }
