@@ -227,6 +227,14 @@
               </div>
             {%- endunless -%}
 
+          {%- elsif item.product.tags contains 'gift-bag-addon' -%}
+            {%- comment -%}
+              Free Christmas gift bags are shown and quantity-controlled in the
+              gift-bag box below (render 'cart-gift-bag'), which enforces the
+              "1 bag per $25" cap. Skip them here so the standard cart-line
+              stepper can't be used to exceed the cap.
+            {%- endcomment -%}
+            {%- continue -%}
           {%- else -%}
           {%- liquid
             assign world = item.product.metafields.postcard.world.value

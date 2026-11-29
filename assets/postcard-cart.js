@@ -162,6 +162,9 @@
       throw new Error(err.description || 'Cart update failed');
     }
     await Promise.all([refreshDrawer(), refreshBag()]);
+    // Removing/reducing a qualifying item can lower the cap below the current
+    // bag count — trim the excess so the "1 bag per $25" rule still holds.
+    await enforceGiftBagCap();
   }
 
   // Switch a cart line between one-off and subscription (or change frequency).
@@ -215,14 +218,34 @@
     await Promise.all([refreshDrawer(), refreshBag(), refreshCartPage()]);
   }
 
-  // Christmas gift-bag upsell (cart drawer). Mutually-exclusive None/Small/Large.
-  // Keyed by variant id so one /cart/update.js call atomically adds the chosen
-  // bag, removes the other size, and never touches unstable line keys. Adding a
-  // variant at qty 1 that isn't in the cart inserts it; qty 0 removes it.
-  async function setGiftBag(size, smallId, largeId) {
+  // Christmas gift-bag upsell (cart drawer). Free bags are capped at ONE per $25
+  // of qualifying spend: cap = floor(qualifying_subtotal / $25), where qualifying
+  // excludes the bags themselves. Shoppers pick any mix of sizes via per-size
+  // steppers; this sets one bag variant to `qty` and clamps so the combined
+  // Small + Large quantity can't exceed the cap. Keyed by variant id, so the
+  // single /cart/update.js call is atomic and immune to line-key churn (qty 0
+  // removes the variant).
+  const GIFT_BAG_THRESHOLD_CENTS = 2500;
+  const GIFT_BAG_HANDLES = ['christmas-gift-bag-small', 'christmas-gift-bag-large'];
+
+  async function setGiftBagQty(variantId, qty, maxTotal, otherVariantId) {
+    qty = Math.max(0, parseInt(qty, 10) || 0);
+
+    // Clamp against the cap even if the DOM is stale (e.g. a double-click past
+    // the limit). The other size's current quantity eats into the shared cap.
+    if (typeof maxTotal === 'number' && maxTotal >= 0) {
+      let otherQty = 0;
+      try {
+        const cart = await (await fetch('/cart.js')).json();
+        const o = cart.items.find((i) => i.variant_id === otherVariantId);
+        otherQty = o ? o.quantity : 0;
+      } catch (e) {}
+      const allowed = Math.max(0, maxTotal - otherQty);
+      if (qty > allowed) qty = allowed;
+    }
+
     const updates = {};
-    updates[smallId] = size === 'small' ? 1 : 0;
-    updates[largeId] = size === 'large' ? 1 : 0;
+    updates[variantId] = qty;
     const r = await fetch('/cart/update.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -233,6 +256,63 @@
       throw new Error(err.description || err.message || 'Could not update gift bag');
     }
     await Promise.all([refreshDrawer(), refreshBag(), refreshCartPage()]);
+  }
+
+  // Keep the free-bag count within the cap when the qualifying subtotal drops
+  // (e.g. a qualifying item is removed or reduced). Re-computes the cap from
+  // /cart.js — note cart.js line items carry `handle` but not product tags, so
+  // bags are matched by their known handles — and trims any excess (Large first,
+  // then Small). Only issues a write when a trim is actually needed, so it
+  // converges and is cheap to call after every cart mutation. The guard prevents
+  // re-entry from the refresh it triggers.
+  let enforcingGiftBagCap = false;
+  async function enforceGiftBagCap() {
+    if (enforcingGiftBagCap) return;
+    let cart;
+    try {
+      cart = await (await fetch('/cart.js')).json();
+    } catch (e) {
+      return;
+    }
+    let qualifyingCents = 0;
+    let small = null;
+    let large = null;
+    (cart.items || []).forEach((i) => {
+      if (i.handle === GIFT_BAG_HANDLES[0]) small = i;
+      else if (i.handle === GIFT_BAG_HANDLES[1]) large = i;
+      else qualifyingCents += i.final_line_price;
+    });
+    const smallQty = small ? small.quantity : 0;
+    const largeQty = large ? large.quantity : 0;
+    if (smallQty + largeQty === 0) return;
+
+    const cap = Math.floor(qualifyingCents / GIFT_BAG_THRESHOLD_CENTS);
+    let over = smallQty + largeQty - cap;
+    if (over <= 0) return;
+
+    // Trim Large first, then Small, until we're back within the cap.
+    const trimLarge = Math.min(over, largeQty);
+    const newLarge = largeQty - trimLarge;
+    over -= trimLarge;
+    const newSmall = smallQty - Math.min(over, smallQty);
+
+    const updates = {};
+    if (large) updates[large.variant_id] = newLarge;
+    if (small) updates[small.variant_id] = newSmall;
+
+    enforcingGiftBagCap = true;
+    try {
+      await fetch('/cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updates: updates })
+      });
+      await Promise.all([refreshDrawer(), refreshBag(), refreshCartPage()]);
+    } catch (e) {
+      // Leave the cart as-is on failure; next mutation re-checks.
+    } finally {
+      enforcingGiftBagCap = false;
+    }
   }
 
   // Set the same quantity on every line of a Mix & Match bundle in one request,
@@ -252,6 +332,8 @@
       throw new Error(err.description || 'Cart update failed');
     }
     await Promise.all([refreshDrawer(), refreshBag()]);
+    // A bundle qty change moves the qualifying subtotal — re-check the bag cap.
+    await enforceGiftBagCap();
   }
 
   document.addEventListener('submit', async (e) => {
@@ -352,5 +434,26 @@
     pcInitVipCodes();
   }
 
-  window.PostcardCart = { addItem, updateLine, updateBundle, setGiftBag, setLinePlan, upgradeLineToPlan, refreshDrawer, refreshCartPage, refreshBag, tryApplyVillaShipping, tryApplyCocoVip };
+  // Keep the gift-bag cap honest on the standalone /cart page too. Native Dawn
+  // cart updates publish PUB_SUB_EVENTS.cartUpdate ('cart-update'); re-check the
+  // cap after those. Also reconcile once on cart-page load, in case the shopper
+  // arrives with an over-cap cart from an earlier session. Both are no-ops when
+  // the bag count is already within the cap.
+  function initGiftBagCapWatchers() {
+    try {
+      if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined' && PUB_SUB_EVENTS.cartUpdate) {
+        subscribe(PUB_SUB_EVENTS.cartUpdate, () => { enforceGiftBagCap(); });
+      }
+    } catch (e) {}
+    if (document.querySelector('#main-cart-items')) {
+      enforceGiftBagCap();
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGiftBagCapWatchers);
+  } else {
+    initGiftBagCapWatchers();
+  }
+
+  window.PostcardCart = { addItem, updateLine, updateBundle, setGiftBagQty, enforceGiftBagCap, setLinePlan, upgradeLineToPlan, refreshDrawer, refreshCartPage, refreshBag, tryApplyVillaShipping, tryApplyCocoVip };
 })();
