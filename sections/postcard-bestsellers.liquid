@@ -96,6 +96,15 @@
           var t = cards[i]; cards[i] = cards[j]; cards[j] = t;
         }
         cards.forEach(function (c) { grid.appendChild(c); });
+        // Renumber the visible cards so the ranks read as sequential display
+        // numbers (01, 02, 03…) regardless of their position in the pool.
+        var pad = function (i) { return ('0' + i).slice(-2); };
+        Array.prototype.slice.call(grid.children).slice(0, n).forEach(function (c, idx) {
+          var rb = c.querySelector('.pc-bsr-card__rank b');
+          if (rb) rb.textContent = pad(idx + 1);
+          var sr = c.querySelector('.visually-hidden');
+          if (sr && /Best-seller number/.test(sr.textContent)) sr.textContent = 'Best-seller number ' + (idx + 1);
+        });
       });
     };
     if (document.readyState === 'loading') {
