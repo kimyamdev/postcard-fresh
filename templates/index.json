@@ -435,8 +435,20 @@
     },
     "christmas_banner": {
       "type": "postcard-christmas-banner",
-      "disabled": true,
-      "settings": {}
+      "settings": {
+        "eyebrow": "The gift of the season",
+        "script_line": "Wish you were here.",
+        "heading": "Christmas Market",
+        "text": "A market of little destinations to give, from our Ritual in a Box scent worlds to travel sets, discovery boxes and stocking fillers. Boxed and ready to send.",
+        "button_label": "Shop the Christmas Market",
+        "button_link": "/collections/christmas-market",
+        "show_deadline": true,
+        "deadline_label": "Last orders for Christmas delivery",
+        "deadline_date": "20 Dec 2026",
+        "deadline_iso": "2026-12-20",
+        "show_snow": true,
+        "snow_count": 16
+      }
     }
   },
   "order": [
