@@ -1,105 +1,82 @@
 {%- liquid
-  assign coll = section.settings.collection
+  assign s = section.settings
+  assign coll = s.collection
+  assign show_n = s.products_to_show | default: 3 | plus: 0
   assign use_collection = false
   if coll != blank and coll.products_count > 0
     assign use_collection = true
   endif
+  assign random_per_visit = s.random_per_visit
+  assign pool_size = s.pool_size | default: 20
 
-  assign badges = section.settings.badge_1 | append: '||' | append: section.settings.badge_2 | append: '||' | append: section.settings.badge_3 | split: '||'
-
-  # Per-visit random: render the top N as a pool and let JS reveal 3 random
-  # ones on every page load. Takes priority over the daily "Rotate" offset.
-  assign random_per_visit = section.settings.random_per_visit
-  assign pool_size = section.settings.pool_size | default: 20
-
+  # Daily-rotate offset (used only when 'shuffle every visit' is off).
   assign offset = 0
   if use_collection
-    assign max_offset = coll.products_count | minus: 3
+    assign max_offset = coll.products_count | minus: show_n
     if max_offset < 0
       assign max_offset = 0
     endif
-    if section.settings.randomize and max_offset > 0
+    if s.randomize and max_offset > 0
       assign max_off_plus = max_offset | plus: 1
       assign seed = 'now' | date: '%j' | times: 1
       assign offset = seed | modulo: max_off_plus
     endif
   endif
-
-  unless use_collection
-    assign p1 = section.settings.product_1
-    assign p2 = section.settings.product_2
-    assign p3 = section.settings.product_3
-  endunless
 -%}
-<section class="section">
-  <div class="container">
-    <div class="pc-bestsellers__intro">
-      {%- if section.settings.eyebrow != blank -%}
-        <div class="eyebrow">{{ section.settings.eyebrow }}</div>
-      {%- endif -%}
-      {%- if section.settings.title != blank -%}
-        <h2 class="h-display pc-bestsellers__title">{{ section.settings.title }}</h2>
-      {%- endif -%}
-      {%- if section.settings.lede != blank -%}
-        <p class="pc-bestsellers__lede">{{ section.settings.lede }}</p>
-      {%- endif -%}
-    </div>
-    <div class="pc-bestsellers__grid{% if use_collection and random_per_visit %} pc-bestsellers__grid--shuffle{% endif %}"{% if use_collection and random_per_visit %} data-bestsellers-shuffle data-bs-show="3"{% endif %}>
+
+{{ 'section-bestsellers.css' | asset_url | stylesheet_tag }}
+
+<section class="pc-bsr">
+  <div class="pc-bsr__inner">
+    <header class="pc-bsr__header">
+      <div class="pc-bsr__head-copy">
+        {%- if s.eyebrow != blank -%}<p class="eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.title != blank -%}<h2 class="h-display pc-bsr__title">{{ s.title | escape }}</h2>{%- endif -%}
+        {%- if s.lede != blank -%}<p class="pc-bsr__sub">{{ s.lede | escape }}</p>{%- endif -%}
+      </div>
+      <div class="pc-bsr__head-aside">
+        {%- if s.show_postmark and s.postmark_text != blank -%}
+          <span class="pc-bsr__postmark" aria-hidden="true">{{ s.postmark_text }}</span>
+        {%- endif -%}
+        {%- if s.see_all_text != blank -%}
+          <a class="tlink pc-bsr__seeall" href="{{ s.see_all_url | default: '/collections/bestsellers' }}">{{ s.see_all_text | escape }}</a>
+        {%- endif -%}
+      </div>
+    </header>
+
+    <hr class="pc-bsr__rule" aria-hidden="true">
+
+    <div class="pc-bsr__grid"{% if use_collection and random_per_visit %} data-bestsellers-shuffle{% endif %} data-bs-show="{{ show_n }}">
       {%- if use_collection and random_per_visit -%}
-        {%- comment -%}
-          Render the top {{ pool_size }} bestsellers as a shuffle pool. CSS hides
-          everything past the 3rd child (no-JS fallback = top 3); the inline JS
-          reorders the children so a random 3 land first on each visit. Per-position
-          badge overrides don't apply here (positions are dynamic), so each card
-          uses its world family.
-        {%- endcomment -%}
         {%- for p in coll.products limit: pool_size -%}
-          {%- assign w = p.metafields.postcard.world.value | default: p.metafields.custom.world.value -%}
-          {%- assign w_color = w.accent_color.value | default: '#E8C36A' -%}
-          {%- assign w_name = w.name.value | default: '' -%}
-          {%- assign w_family = w.family.value -%}
-          {% render 'product-card', product: p, world: w_name, world_color: w_color, badge: w_family %}
+          {%- render 'bestseller-card', product: p, rank: forloop.index, s: s -%}
         {%- endfor -%}
       {%- elsif use_collection -%}
         {%- assign emitted = 0 -%}
         {%- for p in coll.products limit: 50 -%}
           {%- if forloop.index0 < offset -%}{%- continue -%}{%- endif -%}
-          {%- if emitted >= 3 -%}{%- break -%}{%- endif -%}
-          {%- assign w = p.metafields.postcard.world.value | default: p.metafields.custom.world.value -%}
-          {%- assign w_color = w.accent_color.value | default: '#E8C36A' -%}
-          {%- assign w_name = w.name.value | default: '' -%}
-          {%- assign w_family = w.family.value -%}
-          {%- assign card_badge = badges[emitted] | default: w_family -%}
-          {% render 'product-card', product: p, world: w_name, world_color: w_color, badge: card_badge %}
+          {%- if emitted >= show_n -%}{%- break -%}{%- endif -%}
           {%- assign emitted = emitted | plus: 1 -%}
+          {%- render 'bestseller-card', product: p, rank: emitted, s: s -%}
         {%- endfor -%}
       {%- else -%}
-        {%- if p1 -%}
-          {%- assign w1 = p1.metafields.postcard.world.value -%}
-          {%- assign w1_color = w1.accent_color.value | default: '#E8C36A' -%}
-          {%- assign w1_name = w1.name.value | default: '' -%}
-          {%- assign b1 = section.settings.badge_1 | default: w1.family.value -%}
-          {% render 'product-card', product: p1, world: w1_name, world_color: w1_color, badge: b1 %}
-        {%- endif -%}
-        {%- if p2 -%}
-          {%- assign w2 = p2.metafields.postcard.world.value -%}
-          {%- assign w2_color = w2.accent_color.value | default: '#E8C36A' -%}
-          {%- assign w2_name = w2.name.value | default: '' -%}
-          {%- assign b2 = section.settings.badge_2 | default: w2.family.value -%}
-          {% render 'product-card', product: p2, world: w2_name, world_color: w2_color, badge: b2 %}
-        {%- endif -%}
-        {%- if p3 -%}
-          {%- assign w3 = p3.metafields.postcard.world.value -%}
-          {%- assign w3_color = w3.accent_color.value | default: '#E8C36A' -%}
-          {%- assign w3_name = w3.name.value | default: '' -%}
-          {%- assign b3 = section.settings.badge_3 | default: w3.family.value -%}
-          {% render 'product-card', product: p3, world: w3_name, world_color: w3_color, badge: b3 %}
-        {%- endif -%}
+        {%- if s.product_1 != blank -%}{%- render 'bestseller-card', product: s.product_1, rank: 1, s: s -%}{%- endif -%}
+        {%- if s.product_2 != blank -%}{%- render 'bestseller-card', product: s.product_2, rank: 2, s: s -%}{%- endif -%}
+        {%- if s.product_3 != blank -%}{%- render 'bestseller-card', product: s.product_3, rank: 3, s: s -%}{%- endif -%}
       {%- endif -%}
     </div>
-    {%- if section.settings.see_all_text != blank -%}
-      <div class="pc-bestsellers__more">
-        <a class="tlink" href="{{ section.settings.see_all_url | default: '/collections/bestsellers' }}">{{ section.settings.see_all_text }}</a>
+
+    <div class="pc-bsr__railfoot">
+      <span class="pc-bsr__dots" aria-hidden="true">{%- for i in (1..show_n) -%}<span></span>{%- endfor -%}</span>
+      {%- if s.see_all_text != blank -%}
+        <a class="tlink" href="{{ s.see_all_url | default: '/collections/bestsellers' }}">{{ s.see_all_text | escape }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- if s.show_refill_strip and s.refill_text != blank -%}
+      <div class="pc-bsr__refill">
+        <span>{{ s.refill_text }}</span>
+        {%- if s.refill_link_text != blank -%}<a class="tlink" href="{{ s.refill_link | default: '#' }}">{{ s.refill_link_text | escape }}</a>{%- endif -%}
       </div>
     {%- endif -%}
   </div>
@@ -107,27 +84,49 @@
 
 <script>
 (function () {
-  if (window.pcShuffleBestsellers) { window.pcShuffleBestsellers(); return; }
-  function shuffle(root) {
-    var grids = (root || document).querySelectorAll('[data-bestsellers-shuffle]');
-    grids.forEach(function (grid) {
-      var cards = Array.prototype.slice.call(grid.children);
-      if (cards.length <= 3) return;
-      for (var i = cards.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var t = cards[i]; cards[i] = cards[j]; cards[j] = t;
-      }
-      // Reorder DOM; CSS shows the first 3, hides the rest.
-      cards.forEach(function (c) { grid.appendChild(c); });
+  // Shuffle: show a random {{ show_n }} of the rendered pool on each visit.
+  if (!window.pcShuffleBestsellers) {
+    window.pcShuffleBestsellers = function (root) {
+      (root || document).querySelectorAll('[data-bestsellers-shuffle]').forEach(function (grid) {
+        var n = parseInt(grid.getAttribute('data-bs-show'), 10) || 3;
+        var cards = Array.prototype.slice.call(grid.children);
+        if (cards.length <= n) return;
+        for (var i = cards.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = cards[i]; cards[i] = cards[j]; cards[j] = t;
+        }
+        cards.forEach(function (c) { grid.appendChild(c); });
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { window.pcShuffleBestsellers(); });
+    } else { window.pcShuffleBestsellers(); }
+    document.addEventListener('shopify:section:load', function (e) { window.pcShuffleBestsellers(e.target); });
+  } else { window.pcShuffleBestsellers(); }
+
+  // "Added ✓" feedback. postcard-cart.js dispatches pc-just-added after a
+  // successful add (and restores the button text in its own finally block), so
+  // set our label just after, on a short timeout.
+  if (!window.pcBestsellersAdded) {
+    window.pcBestsellersAdded = true;
+    window.addEventListener('pc-just-added', function (e) {
+      var title = e.detail && e.detail.product_title;
+      if (!title) return;
+      document.querySelectorAll('.pc-bsr-card__form[data-product-title="' + (window.CSS && CSS.escape ? CSS.escape(title) : title) + '"]').forEach(function (f) {
+        var btn = f.querySelector('[data-add]');
+        if (!btn) return;
+        setTimeout(function () {
+          btn.classList.add('is-added');
+          btn.textContent = 'Added ✓';
+          clearTimeout(btn._pcT);
+          btn._pcT = setTimeout(function () {
+            btn.classList.remove('is-added');
+            btn.textContent = btn.getAttribute('data-add-label') || 'Add to bag';
+          }, 2200);
+        }, 60);
+      });
     });
   }
-  window.pcShuffleBestsellers = shuffle;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { shuffle(); });
-  } else {
-    shuffle();
-  }
-  document.addEventListener('shopify:section:load', function (e) { shuffle(e.target); });
 })();
 </script>
 
@@ -135,26 +134,35 @@
 {
   "name": "Postcard Bestsellers",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The classics" },
-    { "type": "text", "id": "title",   "label": "Title",   "default": "Postcards we send most often." },
-    { "type": "text", "id": "lede",    "label": "Lede",    "default": "The ones you keep coming back to. Sent 1,200+ times in the last 95 days." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Best-sellers" },
+    { "type": "text", "id": "title",   "label": "Title",   "default": "Products we send often." },
+    { "type": "text", "id": "lede",    "label": "Subhead", "default": "The ones most people keep coming back to." },
+
     { "type": "header", "content": "Source" },
-    { "type": "collection", "id": "collection", "label": "Collection", "info": "When set, pulls products from this collection. Order the collection by best-selling so the pool is your top sellers. Leave blank to use the manual pickers below." },
-    { "type": "checkbox", "id": "random_per_visit", "label": "Shuffle every visit", "default": true, "info": "Shows 3 random products picked from the top N (below) on every page load. Overrides 'Rotate daily'." },
-    { "type": "range", "id": "pool_size", "label": "Shuffle pool (top N)", "min": 3, "max": 50, "step": 1, "default": 20, "info": "How many of the collection's top products to randomly pick the 3 from. E.g. 20 = 3 random of the top 20." },
-    { "type": "checkbox", "id": "randomize", "label": "Rotate daily", "default": true, "info": "Used only when 'Shuffle every visit' is off. Picks a different starting offset each day so the 3 shown rotate through the collection, stable within a day." },
-    { "type": "header", "content": "Badges (optional per-position override)" },
-    { "type": "paragraph", "content": "Leave blank and the badge auto-fills with each card's world family (e.g. \"Hesperidic Gourmand\"). Fill in to override a specific position." },
-    { "type": "text", "id": "badge_1", "label": "Badge 1 (override)" },
-    { "type": "text", "id": "badge_2", "label": "Badge 2 (override)" },
-    { "type": "text", "id": "badge_3", "label": "Badge 3 (override)" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Pulls products from this collection. Order it by best-selling. Leave blank to use the manual pickers below." },
+    { "type": "select", "id": "products_to_show", "label": "Products to show", "default": "3", "options": [ { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "6", "label": "6" } ] },
+    { "type": "checkbox", "id": "random_per_visit", "label": "Shuffle every visit", "default": true, "info": "Shows a random set picked from the top N (pool below) on every page load. Overrides 'Rotate daily'." },
+    { "type": "range", "id": "pool_size", "label": "Shuffle pool (top N)", "min": 3, "max": 50, "step": 1, "default": 20 },
+    { "type": "checkbox", "id": "randomize", "label": "Rotate daily", "default": false, "info": "Used only when 'Shuffle every visit' is off. Different starting offset each day." },
+
+    { "type": "header", "content": "Postmark" },
+    { "type": "checkbox", "id": "show_postmark", "label": "Show postmarks", "default": true, "info": "The yellow header postmark and the rank postmark on each card." },
+    { "type": "text", "id": "postmark_text", "label": "Header postmark text", "default": "Most sent<br>· SG ·<br>From Orchard", "info": "Use <br> for line breaks." },
+
+    { "type": "header", "content": "Refill strip" },
+    { "type": "checkbox", "id": "show_refill_strip", "label": "Show refill strip", "default": true },
+    { "type": "text", "id": "refill_text", "label": "Refill text", "default": "Every refillable bottle tops up at our Orchard flagship — 20% off." },
+    { "type": "text", "id": "refill_link_text", "label": "Refill link text", "default": "How refills work →" },
+    { "type": "url", "id": "refill_link", "label": "Refill link" },
+
+    { "type": "header", "content": "See all link" },
+    { "type": "text", "id": "see_all_text", "label": "Text", "default": "See all bestsellers →" },
+    { "type": "url",  "id": "see_all_url",  "label": "Link" },
+
     { "type": "header", "content": "Manual pickers (used when no collection set)" },
     { "type": "product", "id": "product_1", "label": "Product 1" },
     { "type": "product", "id": "product_2", "label": "Product 2" },
-    { "type": "product", "id": "product_3", "label": "Product 3" },
-    { "type": "header", "content": "See all link" },
-    { "type": "text", "id": "see_all_text", "label": "Text", "default": "See all bestsellers →" },
-    { "type": "url",  "id": "see_all_url",  "label": "Link" }
+    { "type": "product", "id": "product_3", "label": "Product 3" }
   ],
   "presets": [{ "name": "Postcard Bestsellers" }]
 }
