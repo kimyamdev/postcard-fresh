@@ -1,8 +1,9 @@
 {%- comment -%}
-  Best-seller stamp card. Params: product, rank (1-based), s (section.settings).
-  Data: world name/family/tagline/accent from the postcard.world metaobject
-  (fallback custom.world); refillable from custom.refillable; format from product type.
-  Add to bag reuses the theme cart (pc-pdp-buy__form -> postcard-cart.js -> drawer).
+  Best-seller polaroid card. Params: product, rank (1-based), s (section.settings),
+  eager (bool, first card only). World name/family/tagline/accent come from the
+  postcard.world metaobject (fallback custom.world); refillable from
+  custom.refillable; format from product type. Add to bag reuses the theme cart
+  (pc-pdp-buy__form -> postcard-cart.js -> drawer).
 {%- endcomment -%}
 {%- liquid
   assign p = product
@@ -39,32 +40,45 @@
   endfor
   assign variant = p.selected_or_first_available_variant
   assign img_alt = p.featured_image.alt | default: p.title
+
+  # Tilt pattern by position: -1.5, 1, -0.5 (repeats). JS re-applies by display
+  # position after the shuffle so the first row keeps the pattern.
+  assign tmod = rank | minus: 1 | modulo: 3
+  assign tilt = '-1.5'
+  if tmod == 1
+    assign tilt = '1'
+  elsif tmod == 2
+    assign tilt = '-0.5'
+  endif
+  assign loading_attr = 'lazy'
+  if eager
+    assign loading_attr = 'eager'
+  endif
 -%}
-<article class="pc-bsr-card">
-  <a class="pc-bsr-card__frame" href="{{ p.url }}" style="--w: {{ w_color }};">
+<article class="pc-bsr-card" style="--tilt: {{ tilt }}deg; --w: {{ w_color }};">
+  <a class="pc-bsr-card__frame" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
     <span class="visually-hidden">Best-seller number {{ rank }}</span>
-    <span class="pc-bsr-card__imgwrap">
+    <span class="pc-bsr-card__tape" aria-hidden="true"></span>
+    <span class="pc-bsr-card__photo">
       {%- if p.featured_image -%}
-        {{ p.featured_image | image_url: width: 760 | image_tag: widths: '290, 420, 600, 760', sizes: '(max-width: 749px) 290px, 30vw', loading: 'lazy', alt: img_alt, class: 'pc-bsr-card__img' }}
+        {{ p.featured_image | image_url: width: 760 | image_tag: widths: '290, 440, 600, 760', sizes: '(max-width: 749px) 290px, 30vw', loading: loading_attr, alt: img_alt, class: 'pc-bsr-card__img' }}
       {%- else -%}
         <span class="pc-bsr-card__ph">{{ w_name | default: 'Postcard' }}</span>
       {%- endif -%}
+      {%- if refillable -%}<span class="pc-bsr-card__refill">Refillable</span>{%- endif -%}
     </span>
-    {%- if s.show_postmark -%}
-      <span class="pc-bsr-card__rank" aria-hidden="true">No.<br><b>{{ rank_padded }}</b></span>
-    {%- endif -%}
-    {%- if refillable -%}
-      <span class="pc-bsr-card__refill">Refillable</span>
-    {%- endif -%}
+    <span class="pc-bsr-card__caption">
+      {%- if w_name != blank -%}<span class="pc-bsr-card__world">{{ w_name | downcase }}</span>{%- endif -%}
+      <span class="pc-bsr-card__rank" aria-hidden="true">No.&nbsp;<b>{{ rank_padded }}</b></span>
+    </span>
   </a>
   <div class="pc-bsr-card__meta">
     <div class="pc-bsr-card__metarow">
-      {%- if w_name != blank -%}<span class="eyebrow">{{ w_name }}</span>{%- endif -%}
+      {%- if w_family != blank -%}<span class="eyebrow">{{ w_family }}</span>{%- endif -%}
       <span class="pc-bsr-card__metadot" aria-hidden="true"></span>
       {%- if fmt != blank -%}<span class="eyebrow">{{ fmt }}</span>{%- endif -%}
     </div>
     <h3 class="pc-bsr-card__name"><a href="{{ p.url }}">{{ disp_name }}</a></h3>
-    {%- if w_family != blank -%}<span class="pc-bsr-card__family">{{ w_family }}</span>{%- endif -%}
     {%- if w_tagline != blank -%}<p class="pc-bsr-card__tag">{{ w_tagline }}</p>{%- endif -%}
   </div>
   <div class="pc-bsr-card__buy">
