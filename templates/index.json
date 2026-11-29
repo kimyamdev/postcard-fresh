@@ -435,8 +435,26 @@
     },
     "christmas_banner": {
       "type": "postcard-christmas-banner",
-      "disabled": true,
-      "settings": {}
+      "settings": {
+        "eyebrow": "The gift of the season",
+        "script": "Wish you were here.",
+        "title": "Christmas Market",
+        "body": "A market of little destinations to give — from our Ritual in a Box scent worlds to travel sets, discovery boxes and stocking fillers. Boxed and ready to send.",
+        "cta_text": "Shop the Christmas Market",
+        "cta_link": "/collections/christmas-market",
+        "show_snow": true,
+        "show_garland": true,
+        "show_frame": true,
+        "show_parachute": false,
+        "parachute_opacity": 30,
+        "float_scale": 55,
+        "bg_color": "#8E2A2A",
+        "title_color": "#FFF5E1",
+        "text_color": "#F2EEDD",
+        "accent_color": "#E8C36A",
+        "padding_top": 76,
+        "padding_bottom": 76
+      }
     }
   },
   "order": [

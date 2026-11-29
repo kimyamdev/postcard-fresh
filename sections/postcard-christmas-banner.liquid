@@ -5,8 +5,8 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign bg = section.settings.bg_color | default: '#33503F'
-  assign title_color = section.settings.title_color | default: '#212020'
+  assign bg = section.settings.bg_color | default: '#8E2A2A'
+  assign title_color = section.settings.title_color | default: '#FFF5E1'
   assign text_color = section.settings.text_color | default: '#F2EEDD'
   assign accent = section.settings.accent_color | default: '#E8C36A'
 -%}
@@ -30,29 +30,43 @@
     font-size: clamp(22px, 4vw, 34px); line-height: 1.05; margin-bottom: 6px;
   }
   .pc-xmasban-{{ section.id }} .pc-xmasban__title {
-    font-family: var(--font-headline); text-transform: uppercase; letter-spacing: 0.02em;
-    font-size: clamp(30px, 5.5vw, 56px); line-height: 1; margin: 0 0 14px; color: {{ title_color }};
+    font-family: var(--font-headline); text-transform: uppercase; letter-spacing: 0.03em;
+    font-size: clamp(38px, 7vw, 78px); line-height: 0.95; margin: 0 0 16px; color: {{ title_color }};
+    text-shadow: 4px 4px 0 color-mix(in srgb, {{ bg }} 55%, #000);
   }
   .pc-xmasban-{{ section.id }} .pc-xmasban__body {
     max-width: 36rem; margin: 0 auto 24px; font-family: var(--font-display);
     line-height: 1.7; font-size: 16px; opacity: 0.95;
   }
+  /* On-brand square stamp button (hard shadow, no rounded corners) */
   .pc-xmasban-{{ section.id }} .pc-xmasban__cta {
     display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
-    font-family: var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; font-size: 13px;
-    color: #15241b; background: {{ accent }}; padding: 14px 28px; border-radius: 999px;
-    box-shadow: 0 5px 0 color-mix(in srgb, {{ accent }} 55%, #000);
+    font-family: var(--font-body); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 14px;
+    color: #212020; background: {{ accent }}; padding: 15px 28px;
+    border: 2px solid #212020; border-radius: 0; box-shadow: 5px 5px 0 #212020;
     transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
-  .pc-xmasban-{{ section.id }} .pc-xmasban__cta:hover { transform: translateY(2px); box-shadow: 0 3px 0 color-mix(in srgb, {{ accent }} 55%, #000); }
+  .pc-xmasban-{{ section.id }} .pc-xmasban__cta:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #212020; }
+  .pc-xmasban-{{ section.id }} .pc-xmasban__cta:focus-visible { outline: 3px solid {{ text_color }}; outline-offset: 3px; }
+  /* Dashed postal frame */
+  .pc-xmasban-{{ section.id }} .pc-xmasban__frame {
+    display: block; position: absolute; inset: 16px; z-index: 2; pointer-events: none;
+    border: 2px dashed {{ accent }}; opacity: 0.65;
+  }
   .pc-xmasban-{{ section.id }} .pc-xmasban__garland {
-    height: 3px; width: 120px; margin: 0 auto 20px;
-    background: repeating-linear-gradient(90deg, {{ accent }} 0 10px, {{ title_color }} 10px 20px, {{ text_color }} 20px 30px);
-    border-radius: 3px; opacity: 0.85;
+    display: block; height: 4px; width: 168px; margin: 0 auto 22px;
+    background: repeating-linear-gradient(90deg, {{ accent }} 0 12px, transparent 12px 24px);
+    opacity: 0.9;
   }
   .pc-xmasban-{{ section.id }} .pc-xmasban__snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .pc-xmasban-{{ section.id }} .pc-xmasban__flake { position: absolute; top: -12px; color: #fff; opacity: 0.8; will-change: transform; }
   @keyframes pc-xmasban-fall-{{ section.id }} { to { transform: translateY(var(--fall, 420px)) translateX(var(--drift, 16px)); } }
+  /* Floating sketches canvas background */
+  .pc-xmasban-{{ section.id }} .pc-float { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .pc-xmasban-{{ section.id }} .pc-float canvas { display: block; width: 100%; height: 100%; }
+  @media (max-width: 749px) {
+    .pc-xmasban-{{ section.id }} .pc-xmasban__frame { inset: 10px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .pc-xmasban-{{ section.id }} .pc-xmasban__flake { display: none; }
   }
@@ -60,6 +74,8 @@
 
 <div class="pc-xmasban-{{ section.id }}">
   {%- if section.settings.show_snow -%}<div class="pc-xmasban__snow" data-snow-layer aria-hidden="true"></div>{%- endif -%}
+  {%- if section.settings.show_parachute -%}{%- render 'pc-float' -%}{%- endif -%}
+  {%- if section.settings.show_frame -%}<div class="pc-xmasban__frame" aria-hidden="true"></div>{%- endif -%}
   <div class="pc-xmasban__inner container">
     {%- if section.settings.show_garland -%}<div class="pc-xmasban__garland" aria-hidden="true"></div>{%- endif -%}
     {%- if section.settings.eyebrow != blank -%}<div class="pc-xmasban__eyebrow">{{ section.settings.eyebrow }}</div>{%- endif -%}
@@ -111,8 +127,13 @@
     { "type": "url", "id": "cta_link", "label": "Button link", "info": "Defaults to /pages/christmas if left empty." },
     { "type": "checkbox", "id": "show_snow", "label": "Snow", "default": true },
     { "type": "checkbox", "id": "show_garland", "label": "Garland accent line", "default": true },
+    { "type": "checkbox", "id": "show_frame", "label": "Dashed postal frame", "default": true },
+    { "type": "header", "content": "Floating sketches background" },
+    { "type": "checkbox", "id": "show_parachute", "label": "Show floating sketches", "default": true },
+    { "type": "range", "id": "parachute_opacity", "label": "Sketch opacity", "min": 10, "max": 100, "step": 5, "unit": "%", "default": 30 },
+    { "type": "range", "id": "float_scale", "label": "Sketch size", "min": 40, "max": 120, "step": 5, "unit": "%", "default": 55 },
     { "type": "header", "content": "Colours" },
-    { "type": "color", "id": "bg_color", "label": "Background", "default": "#33503F" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#8E2A2A" },
     { "type": "color", "id": "title_color", "label": "Title", "default": "#FFF5E1" },
     { "type": "color", "id": "text_color", "label": "Body text", "default": "#F2EEDD" },
     { "type": "color", "id": "accent_color", "label": "Accent / button", "default": "#E8C36A" },

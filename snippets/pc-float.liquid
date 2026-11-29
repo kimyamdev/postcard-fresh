@@ -1,0 +1,42 @@
+{%- comment -%} Floating POSTCARD sketches — responsive canvas background for the banner. Images are theme assets pc-float-*.jpg. {%- endcomment -%}
+<div class="pc-float" id="pcfe-{{ section.id }}" aria-hidden="true"><canvas></canvas></div>
+<script>
+(function(){
+  var root=document.getElementById('pcfe-{{ section.id }}'); if(!root) return;
+  var canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d');
+  var ALPHA={{ section.settings.parachute_opacity | default: 30 | divided_by: 100.0 }}, SCALEF={{ section.settings.float_scale | default: 55 | divided_by: 100.0 }};
+  var sources={"moon":"{{ 'pc-float-moon.jpg' | asset_url }}","bottle":"{{ 'pc-float-bottle.jpg' | asset_url }}","floral":"{{ 'pc-float-floral.jpg' | asset_url }}","card":"{{ 'pc-float-card.jpg' | asset_url }}","spray":"{{ 'pc-float-spray.jpg' | asset_url }}","tin":"{{ 'pc-float-tin.jpg' | asset_url }}","open":"{{ 'pc-float-open.jpg' | asset_url }}","closed":"{{ 'pc-float-closed.jpg' | asset_url }}"};
+  var shapes={"moon":[[430,36],[733,36],[745,425],[790,575],[1028,924],[1025,995],[970,1055],[890,1065],[795,1040],[700,960],[570,760],[425,640],[380,585],[380,530],[420,430]],"bottle":[[592,40],[850,40],[850,370],[920,435],[960,520],[960,972],[935,1025],[820,1040],[580,1040],[490,1005],[482,945],[482,530],[520,430],[592,370]],"floral":[[760,25],[1050,40],[1055,450],[1080,590],[1020,705],[570,1040],[420,1060],[335,1015],[330,930],[390,850],[610,650],[680,500]],"card":[[140,755],[930,32],[1240,85],[1240,155],[1320,200],[645,1060]],"spray":[[625,25],[815,25],[820,990],[790,1024],[665,1024],[625,990]],"tin":[[590,70],[850,70],[870,210],[865,275],[905,370],[905,940],[875,980],[570,980],[540,940],[540,375],[575,275],[575,210]],"open":[[480,30],[1185,35],[1205,60],[1145,535],[1315,368],[1240,576],[1135,790],[1027,1030],[215,890],[205,680],[115,445],[350,312],[430,478]],"closed":[[70,300],[555,108],[1375,410],[1368,688],[810,997],[75,580]]};
+  var items=[
+{name:'moon',x:150,phase:.12,scale:.23},
+{name:'bottle',x:385,phase:.35,scale:.234},
+{name:'floral',x:615,phase:.08,scale:.23},
+{name:'card',x:850,phase:.30,scale:.16},
+{name:'spray',x:150,phase:.62,scale:.17},
+{name:'tin',x:385,phase:.85,scale:.17},
+{name:'open',x:615,phase:.58,scale:.18},
+{name:'closed',x:850,phase:.80,scale:.18}
+];
+  var images={}, ready=false, elapsed=0, last=null, dpr=Math.min(window.devicePixelRatio||1,2), W=0, H=0;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){ var r=root.getBoundingClientRect(); W=Math.max(1,Math.round(r.width)); H=Math.max(1,Math.round(r.height)); canvas.width=W*dpr; canvas.height=H*dpr; }
+  function draw(sec){
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.globalAlpha=ALPHA;
+    items.forEach(function(item,i){
+      var p=(sec/34+item.phase)%1;
+      var angle=Math.sin(p*Math.PI*4+i)*0.09;
+      var x=(item.x/1000)*W + Math.sin(p*Math.PI*4+i)*16;
+      var y=-200 + p*(H+400);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(angle); ctx.scale(item.scale*SCALEF,item.scale*SCALEF); ctx.translate(-724,-543);
+      ctx.beginPath(); shapes[item.name].forEach(function(v,j){ j?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]); }); ctx.closePath(); ctx.clip();
+      if(images[item.name]) ctx.drawImage(images[item.name],0,0,1448,1086);
+      ctx.restore();
+    });
+  }
+  resize(); window.addEventListener('resize',resize); window.addEventListener('load',resize);
+  if(window.ResizeObserver){ new ResizeObserver(resize).observe(root); }
+  Promise.all(Object.keys(sources).map(function(n){ return new Promise(function(res){ var im=new Image(); im.onload=function(){ images[n]=im; res(); }; im.onerror=res; im.src=sources[n]; }); })).then(function(){ ready=true; draw(0); });
+  function frame(now){ if(last!==null && ready && !reduce && !document.hidden) elapsed+=Math.min(now-last,100); last=now; if(ready) draw(elapsed/1000); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
