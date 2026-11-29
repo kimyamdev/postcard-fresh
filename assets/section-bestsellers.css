@@ -90,6 +90,8 @@
   .pc-bsr { padding: 64px 0 72px; }
   .pc-bsr__inner { gap: 28px; }
   .pc-bsr__header { position: relative; flex-direction: column; align-items: flex-start; padding: 0 20px; }
+  /* In a column flex the 560px flex-basis would become a 560px HEIGHT; reset it. */
+  .pc-bsr__head-copy { flex: 0 0 auto; width: 100%; }
   .pc-bsr__title { font-size: 48px; padding-right: 76px; }
   .pc-bsr__head-aside { position: absolute; top: 0; right: 20px; }
   .pc-bsr__postmark { width: 68px; height: 68px; flex-basis: 68px; font-size: 8px; }
