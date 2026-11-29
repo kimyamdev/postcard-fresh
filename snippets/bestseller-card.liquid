@@ -1,0 +1,87 @@
+{%- comment -%}
+  Best-seller stamp card. Params: product, rank (1-based), s (section.settings).
+  Data: world name/family/tagline/accent from the postcard.world metaobject
+  (fallback custom.world); refillable from custom.refillable; format from product type.
+  Add to bag reuses the theme cart (pc-pdp-buy__form -> postcard-cart.js -> drawer).
+{%- endcomment -%}
+{%- liquid
+  assign p = product
+  assign w = p.metafields.postcard.world.value | default: p.metafields.custom.world.value
+  assign w_name = ''
+  assign w_color = '#E8C36A'
+  assign w_family = ''
+  assign w_tagline = ''
+  if w
+    assign w_name = w.name
+    if w.accent_color != blank
+      assign w_color = w.accent_color
+    endif
+    assign w_family = w.family
+    assign w_tagline = w.tagline
+  endif
+  assign refillable = p.metafields.custom.refillable.value
+  assign fmt = p.type
+  assign rank_padded = rank | prepend: '0' | slice: -2, 2
+
+  assign disp_name = p.title
+  if w_name != blank
+    assign stripped = p.title | remove_first: w_name | strip
+    if stripped != blank and stripped != p.title
+      assign disp_name = stripped
+    endif
+  endif
+
+  assign avail_count = 0
+  for v in p.variants
+    if v.available
+      assign avail_count = avail_count | plus: 1
+    endif
+  endfor
+  assign variant = p.selected_or_first_available_variant
+  assign img_alt = p.featured_image.alt | default: p.title
+-%}
+<article class="pc-bsr-card">
+  <a class="pc-bsr-card__frame" href="{{ p.url }}" style="--w: {{ w_color }};">
+    <span class="visually-hidden">Best-seller number {{ rank }}</span>
+    <span class="pc-bsr-card__imgwrap">
+      {%- if p.featured_image -%}
+        {{ p.featured_image | image_url: width: 760 | image_tag: widths: '290, 420, 600, 760', sizes: '(max-width: 749px) 290px, 30vw', loading: 'lazy', alt: img_alt, class: 'pc-bsr-card__img' }}
+      {%- else -%}
+        <span class="pc-bsr-card__ph">{{ w_name | default: 'Postcard' }}</span>
+      {%- endif -%}
+    </span>
+    {%- if s.show_postmark -%}
+      <span class="pc-bsr-card__rank" aria-hidden="true">No.<br><b>{{ rank_padded }}</b></span>
+    {%- endif -%}
+    {%- if refillable -%}
+      <span class="pc-bsr-card__refill">Refillable</span>
+    {%- endif -%}
+  </a>
+  <div class="pc-bsr-card__meta">
+    <div class="pc-bsr-card__metarow">
+      {%- if w_name != blank -%}<span class="eyebrow">{{ w_name }}</span>{%- endif -%}
+      <span class="pc-bsr-card__metadot" aria-hidden="true"></span>
+      {%- if fmt != blank -%}<span class="eyebrow">{{ fmt }}</span>{%- endif -%}
+    </div>
+    <h3 class="pc-bsr-card__name"><a href="{{ p.url }}">{{ disp_name }}</a></h3>
+    {%- if w_family != blank -%}<span class="pc-bsr-card__family">{{ w_family }}</span>{%- endif -%}
+    {%- if w_tagline != blank -%}<p class="pc-bsr-card__tag">{{ w_tagline }}</p>{%- endif -%}
+  </div>
+  <div class="pc-bsr-card__buy">
+    <div class="pc-bsr-card__price">
+      {%- if p.price_varies -%}<span class="eyebrow">From</span>{%- endif -%}
+      <span class="pc-bsr-card__price-amt">{% if p.price_varies %}{{ p.price_min | money }}{% else %}{{ p.price | money }}{% endif %}</span>
+    </div>
+    {%- if p.available == false -%}
+      <button class="btn btn--small pc-bsr-card__add" type="button" disabled>Sold out</button>
+    {%- elsif avail_count > 1 -%}
+      <a class="btn btn--small pc-bsr-card__choose" href="{{ p.url }}">Choose size</a>
+    {%- else -%}
+      <form class="pc-bsr-card__form pc-pdp-buy__form" action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" data-product-title="{{ p.title | escape }}">
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button class="btn btn--small pc-bsr-card__add" type="submit" name="add" data-add data-add-label="Add to bag" aria-label="Add {{ p.title | escape }} to bag">Add to bag</button>
+      </form>
+    {%- endif -%}
+  </div>
+</article>
