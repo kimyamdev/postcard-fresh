@@ -53,6 +53,8 @@
 /* Mobile */
 @media (max-width: 749px) {
   .xm { padding: 64px 20px 76px; --fall: 900px; }
+  /* Tuck the postmark into the top-right corner rather than centred above. */
+  .xm__postmark { justify-content: flex-end; margin: -8px 0 10px; }
   .xm__script { font-size: 40px; }
   .xm__heading { font-size: 64px; }
   .xm__text { font-size: 16px; }
