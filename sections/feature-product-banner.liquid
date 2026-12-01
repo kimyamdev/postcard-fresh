@@ -32,6 +32,16 @@
   assign sel_family = sel.metafields.custom.scent_family.value
 -%}
 {{ 'section-feature-product-banner.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Notera 2 Thin — brand script weight for this section only. {%- endcomment -%}
+{% style %}
+  @font-face {
+    font-family: 'Notera 2 Thin';
+    src: url({{ 'Notera2-Thin.woff2' | asset_url }}) format('woff2');
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+  }
+{% endstyle %}
 
 <section class="fpb {{ bg_class }}" data-fpb>
   <div class="fpb__inner">

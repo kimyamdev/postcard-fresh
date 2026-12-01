@@ -24,7 +24,7 @@
 .fpb__polaroid-cap { display: flex; align-items: center; height: 34px; font-size: 20px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; padding-left: 2px; }
 
 /* Content */
-.fpb__script { margin: 0; color: var(--color-ink); font-size: 52px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; }
+.fpb__script { margin: 0; color: var(--color-ink); font-family: 'Notera 2 Thin', var(--font-script); font-weight: 100; font-size: 52px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; }
 .fpb__heading { margin: 0; font-size: 76px; line-height: 0.98; }
 .fpb__text { margin: 0; font-size: 18px; line-height: 1.55; color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
 
