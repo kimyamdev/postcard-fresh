@@ -1,0 +1,215 @@
+{%- comment -%}
+  Feature product banner — reusable single-product feature with a variant "world"
+  picker. Built for the Mini Hand Cream & Fragrance Duo; the next gift set only
+  needs a new product + copy in the editor. Add to bag reuses the theme cart
+  (pc-pdp-buy__form -> postcard-cart.js -> drawer).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+
+  assign bg_class = 'fpb--warm'
+  if s.background == 'cream'
+    assign bg_class = 'fpb--cream'
+  endif
+
+  # Hide the postmark after postmark_until (page caching may delay by a few hours).
+  assign show_postmark = s.show_postmark
+  assign pm_until = s.postmark_until | default: '2026-12-31'
+  assign today = 'now' | date: '%Y-%m-%d'
+  if today > pm_until
+    assign show_postmark = false
+  endif
+
+  assign main_img = s.main_image | default: p.featured_image
+  assign polaroid_img = s.polaroid_image
+  if polaroid_img == blank
+    assign polaroid_img = p.images[1] | default: p.featured_image
+  endif
+  assign main_alt = main_img.alt | default: p.title
+
+  assign sel = p.selected_or_first_available_variant
+  assign sel_family = sel.metafields.custom.scent_family.value
+-%}
+{{ 'section-feature-product-banner.css' | asset_url | stylesheet_tag }}
+
+<section class="fpb {{ bg_class }}" data-fpb>
+  <div class="fpb__inner">
+    <div class="fpb__media fpb__o-media">
+      <div class="fpb__photo">
+        <div class="fpb__photo-well">
+          {%- if main_img -%}
+            {{ main_img | image_url: width: 800 | image_tag: widths: '300, 400, 600, 800', sizes: '(max-width: 989px) 300px, 400px', loading: 'lazy', alt: main_alt, class: 'fpb__photo-img' }}
+          {%- else -%}
+            <div class="fpb__photo-img ph">{{ p.title | escape }}</div>
+          {%- endif -%}
+        </div>
+        <span class="fpb__photo-cap">Postcard &middot; Mini Duo</span>
+      </div>
+
+      {%- if show_postmark -%}
+        <span class="postmark postmark--yellow fpb__postmark" role="img" aria-label="{{ s.postmark_label | escape }} {{ s.postmark_year | escape }}">
+          <span class="fpb__pm-ring" aria-hidden="true"></span>
+          <span class="fpb__pm-label" aria-hidden="true">{{ s.postmark_label | escape }}</span>
+          <span class="fpb__pm-year" aria-hidden="true">{{ s.postmark_year | escape }}</span>
+        </span>
+      {%- endif -%}
+
+      {%- if polaroid_img -%}
+        <span class="fpb__polaroid" aria-hidden="true">
+          <span class="fpb__polaroid-img">{{ polaroid_img | image_url: width: 340 | image_tag: widths: '120, 168, 340', sizes: '168px', loading: 'lazy', alt: '', class: 'fpb__polaroid-pic' }}</span>
+          {%- if s.polaroid_caption != blank -%}<span class="script fpb__polaroid-cap">{{ s.polaroid_caption | escape }}</span>{%- endif -%}
+        </span>
+      {%- endif -%}
+    </div>
+
+    <div class="fpb__content">
+      {%- if s.eyebrow != blank -%}<p class="eyebrow fpb__o-eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+      {%- if s.script_line != blank -%}<p class="script fpb__script fpb__o-script">{{ s.script_line | escape }}</p>{%- endif -%}
+      <h2 class="h-display fpb__heading fpb__o-heading">{{ p.title | escape }}</h2>
+      {%- if s.text != blank -%}<p class="fpb__text fpb__o-text">{{ s.text | escape }}</p>{%- endif -%}
+
+      <div class="fpb__picker fpb__o-picker">
+        <p class="eyebrow fpb__pick-eyebrow">Pick a world</p>
+        <div class="fpb__tiles" role="group" aria-label="Choose a scent world">
+          {%- for v in p.variants -%}
+            {%- liquid
+              assign world = v.title
+              case world
+                when 'Hotel Lobby'
+                  assign colour = '#E8C36A'
+                when 'Moon Bloom'
+                  assign colour = '#5C6688'
+                when 'Coconut Beach'
+                  assign colour = '#E8B796'
+                when 'Wild Flowers'
+                  assign colour = '#C7A8D6'
+                when 'Woodland Retreat'
+                  assign colour = '#6E7F58'
+                else
+                  assign colour = '#E8C36A'
+              endcase
+              assign ct = v.metafields.custom.colour_theme.value
+              if ct != blank
+                assign colour = ct
+              endif
+              assign fam = v.metafields.custom.scent_family.value
+              assign is_sel = false
+              if v.id == sel.id
+                assign is_sel = true
+              endif
+              assign tile_alt = 'Choose ' | append: world
+            -%}
+            <button type="button" class="fpb__tile{% unless v.available %} is-soldout{% endunless %}"
+              data-fpb-tile data-id="{{ v.id }}" data-world="{{ world | escape }}" data-family="{{ fam | escape }}" data-available="{{ v.available }}"
+              aria-pressed="{% if is_sel %}true{% else %}false{% endif %}" aria-label="{{ tile_alt | escape }}">
+              <span class="fpb__tile-img">
+                {%- if v.image -%}
+                  {{ v.image | image_url: width: 180 | image_tag: widths: '90, 140, 180', sizes: '90px', loading: 'lazy', alt: '', class: 'fpb__tile-pic' }}
+                {%- elsif v.featured_media -%}
+                  {{ v.featured_media | image_url: width: 180 | image_tag: widths: '90, 140, 180', sizes: '90px', loading: 'lazy', alt: '', class: 'fpb__tile-pic' }}
+                {%- endif -%}
+              </span>
+              <span class="fpb__tile-strip" style="background: {{ colour }};"></span>
+            </button>
+          {%- endfor -%}
+        </div>
+        <p class="fpb__pick-label" data-fpb-label><b>{{ sel.title | escape }}</b>{% if sel_family != blank %} &middot; {{ sel_family | escape }}{% endif %}</p>
+      </div>
+
+      <div class="fpb__buy fpb__o-buy">
+        <span class="fpb__price">{{ sel.price | money }}</span>
+        <form class="fpb__form pc-pdp-buy__form" action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" data-product-title="{{ p.title | escape }}">
+          <input type="hidden" name="id" value="{{ sel.id }}" data-fpb-id>
+          <input type="hidden" name="quantity" value="1">
+          <button class="btn fpb__add" type="submit" name="add" data-fpb-add data-add-label="Add {{ sel.title | escape }} to bag &rarr;"
+            {% unless sel.available %}disabled{% endunless %}>{% if sel.available %}Add {{ sel.title | escape }} to bag &rarr;{% else %}Sold out{% endif %}</button>
+        </form>
+        {%- if s.link_label != blank -%}<a class="tlink fpb__link" href="{{ p.url }}">{{ s.link_label | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  while (root && !(root.matches && root.matches('[data-fpb]'))) { root = root.previousElementSibling; }
+  if (!root) return;
+
+  var idInput = root.querySelector('[data-fpb-id]');
+  var label = root.querySelector('[data-fpb-label]');
+  var addBtn = root.querySelector('[data-fpb-add]');
+  var tiles = Array.prototype.slice.call(root.querySelectorAll('[data-fpb-tile]'));
+
+  function select(tile) {
+    tiles.forEach(function (t) { t.setAttribute('aria-pressed', t === tile ? 'true' : 'false'); });
+    var world = tile.getAttribute('data-world');
+    var fam = tile.getAttribute('data-family');
+    var available = tile.getAttribute('data-available') === 'true';
+    if (idInput) idInput.value = tile.getAttribute('data-id');
+    if (label) label.innerHTML = '<b>' + world + '</b>' + (fam ? ' &middot; ' + fam : '');
+    if (addBtn) {
+      if (available) {
+        addBtn.disabled = false;
+        addBtn.classList.remove('is-added');
+        var lbl = 'Add ' + world + ' to bag →';
+        addBtn.textContent = lbl;
+        addBtn.setAttribute('data-add-label', lbl);
+      } else {
+        addBtn.disabled = true;
+        addBtn.textContent = 'Sold out';
+        addBtn.setAttribute('data-add-label', 'Sold out');
+      }
+    }
+  }
+
+  tiles.forEach(function (t) { t.addEventListener('click', function () { select(t); }); });
+
+  // "Added ✓" feedback (postcard-cart.js dispatches pc-just-added after a add).
+  window.addEventListener('pc-just-added', function (e) {
+    var title = e.detail && e.detail.product_title;
+    var form = root.querySelector('.fpb__form');
+    if (!title || !form || form.getAttribute('data-product-title') !== title) return;
+    if (!addBtn || addBtn.disabled) return;
+    // postcard-cart.js restores the button text in its own finally block after this
+    // event, so set "Added ✓" just after on a short timeout.
+    setTimeout(function () {
+      addBtn.classList.add('is-added');
+      addBtn.textContent = 'Added ✓';
+      clearTimeout(addBtn._t);
+      addBtn._t = setTimeout(function () {
+        addBtn.classList.remove('is-added');
+        addBtn.textContent = addBtn.getAttribute('data-add-label') || 'Add to bag →';
+      }, 2000);
+    }, 60);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Feature product banner",
+  "tag": "section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Gift set · Stocking filler" },
+    { "type": "text", "id": "script_line", "label": "Script line", "default": "good things, little packages." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "A mini hand cream for soft, happy hands and a 10ml Anywhere Fragrance for your skin or your space. Tucked into a reusable organza ribbon bag with a gift tag, ready to make someone's day (including yours)." },
+    { "type": "text", "id": "link_label", "label": "Secondary link label", "default": "See the duo" },
+    { "type": "select", "id": "background", "label": "Background", "default": "warm", "options": [ { "value": "warm", "label": "Warm" }, { "value": "cream", "label": "Cream" } ] },
+
+    { "type": "header", "content": "Postmark" },
+    { "type": "checkbox", "id": "show_postmark", "label": "Show postmark", "default": true },
+    { "type": "text", "id": "postmark_label", "label": "Postmark label", "default": "Christmas favourite" },
+    { "type": "text", "id": "postmark_year", "label": "Postmark year", "default": "2026" },
+    { "type": "text", "id": "postmark_until", "label": "Hide postmark after (ISO date)", "default": "2026-12-31", "info": "YYYY-MM-DD. The postmark hides itself after this date." },
+
+    { "type": "header", "content": "Images (optional — fall back to product media)" },
+    { "type": "image_picker", "id": "main_image", "label": "Main photo", "info": "Falls back to the product's featured image." },
+    { "type": "image_picker", "id": "polaroid_image", "label": "Polaroid photo", "info": "Falls back to the product's 2nd image." },
+    { "type": "text", "id": "polaroid_caption", "label": "Polaroid caption", "default": "to: you" }
+  ],
+  "presets": [ { "name": "Feature product banner" } ]
+}
+{% endschema %}
