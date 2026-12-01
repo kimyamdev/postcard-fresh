@@ -7,24 +7,6 @@
     <meta name="theme-color" content="">
     <link rel="canonical" href="{{ canonical_url }}">
 
-    <!-- Meta Pixel Code -->
-    <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1317751793808135');
-    fbq('track', 'PageView');
-    </script>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1317751793808135&ev=PageView&noscript=1"
-    /></noscript>
-    <!-- End Meta Pixel Code -->
-
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
     {%- endif -%}
@@ -323,7 +305,14 @@
       }
     </script>
 
-    <script async src="https://cdn1.stamped.io/files/widget.min.js" data-api-key="pubkey-fRh64cbQ719469EWH2sl255mdn9W6z" id="stamped-script-widget" data-store-url="thisisoasis.myshopify.com"></script>
+    {%- comment -%}
+      Stamped reviews widget is lazy-loaded on demand — only on PDPs, and only once
+      the reviews section nears the viewport — from
+      sections/postcard-pdp-reviews-section.liquid.
+      It used to load here on EVERY page, which pulled in jQuery 1.11 and ~4.5s of
+      blocking work sitewide (home, collections, cart included). Do not re-add the
+      global <script> here; it is the single biggest front-end weight on the store.
+    {%- endcomment -%}
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">

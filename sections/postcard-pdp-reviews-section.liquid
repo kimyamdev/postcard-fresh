@@ -429,6 +429,39 @@
 
     var widget = document.getElementById('stamped-main-widget');
     if (widget) {
+      // Lazy-load Stamped's widget.min.js (and its jQuery 1.11 dependency) only when
+      // the reviews actually come into view. Reviews themselves are pre-rendered from
+      // the product.metafields.stamped.reviews metafield and styled by this section's
+      // CSS, so they're visible immediately; the script only adds interactive features
+      // (voting, pagination, sorting). Previously this script loaded on every page.
+      function loadStamped() {
+        if (window.__pcStampedRequested) return;
+        window.__pcStampedRequested = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://cdn1.stamped.io/files/widget.min.js';
+        s.id = 'stamped-script-widget';
+        s.setAttribute('data-api-key', 'pubkey-fRh64cbQ719469EWH2sl255mdn9W6z');
+        s.setAttribute('data-store-url', 'thisisoasis.myshopify.com');
+        document.head.appendChild(s);
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) {
+            io.disconnect();
+            loadStamped();
+          }
+        }, { rootMargin: '800px 0px' });
+        io.observe(widget);
+      } else {
+        loadStamped();
+      }
+      // Preload the moment a shopper clicks the "X reviews" link in the buy block,
+      // so the widget is ready by the time the page scrolls to it.
+      document.querySelectorAll('[data-pc-rating-link]').forEach(function (el) {
+        el.addEventListener('click', loadStamped, { once: true });
+      });
+
       var rafScheduled = false;
       function scheduleSync(){
         if (rafScheduled) return;
