@@ -449,11 +449,28 @@
         "show_snow": true,
         "snow_count": 16
       }
+    },
+    "feature_product_banner": {
+      "type": "feature-product-banner",
+      "settings": {
+        "product": "mini-hand-cream-fragrance-duo",
+        "eyebrow": "Gift set · Stocking filler",
+        "script_line": "good things, little packages.",
+        "text": "A mini hand cream for soft, happy hands and a 10ml Anywhere Fragrance for your skin or your space. Tucked into a reusable organza ribbon bag with a gift tag, ready to make someone's day (including yours).",
+        "link_label": "See the duo",
+        "background": "warm",
+        "show_postmark": true,
+        "postmark_label": "Christmas favourite",
+        "postmark_year": "2026",
+        "postmark_until": "2026-12-31",
+        "polaroid_caption": "to: you"
+      }
     }
   },
   "order": [
     "hero",
     "christmas_banner",
+    "feature_product_banner",
     "coconut_promo",
     "worlds_quick",
     "bestsellers",
