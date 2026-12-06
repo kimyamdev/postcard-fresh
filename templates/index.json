@@ -9,6 +9,49 @@
  */
 {
   "sections": {
+    "visit_banner": {
+      "type": "visit-us-banner",
+      "blocks": {
+        "loc_popup": { "type": "location", "settings": {
+          "handle": "popup-new-bahru",
+          "tab_name": "Pop-up · New Bahru", "tab_tag": "December only",
+          "start_iso": "2026-12-01", "end_iso": "2026-12-31",
+          "eyebrow": "December pop-up · Now open", "script_line": "wish you were here.", "heading": "You've reached: New Bahru",
+          "text": "All December, our pop-up at The Factory Block is your nearest destination for self care. Smell every world, wrap up a gift, and take a little something home.",
+          "where_title": "Where", "where_line": "The Factory Block, New Bahru\n58 Kim Yam Road",
+          "when_title": "When", "when_line": "1–31 December\nDaily, 10am–10pm",
+          "shelves": "Ritual In A Box · Anywhere Fragrance & body · Merch",
+          "show_highlight": true, "highlight_big": "10% off",
+          "highlight_text": "<p><strong>Pop-up exclusive.</strong> Sign up with us at the pop-up and get 10% off your first order.</p>",
+          "card_caption_left": "Postcard · New Bahru", "postmark_small": "Open daily", "postmark_big": "1–31 Dec",
+          "button_label": "Get directions →", "maps_url": "https://maps.google.com/?q=58+Kim+Yam+Road+Singapore",
+          "link_label": "Shop the ranges", "link_url": "/collections/christmas-market"
+        } },
+        "m1": { "type": "media", "settings": { "image": "shopify://shop_images/Vue_panoramique_du_stand_en_boutique-4.png", "label": "The stand in The Factory", "label_mobile": "The stand", "alt": "The Postcard pop-up stand of cardboard counters under the strung ceiling of The Factory Block, New Bahru", "focal": "centre" } },
+        "m2": { "type": "media", "settings": { "image": "shopify://shop_images/Vue_rapprochee_du_stand_Wild_Flowers-1.png", "label": "All the worlds, end to end", "label_mobile": "End to end", "alt": "Shoppers along the full length of the Postcard stand, with Wild Flowers and Coconut Beach destination cards", "focal": "centre" } },
+        "m3": { "type": "media", "settings": { "image": "shopify://shop_images/New_Bahru_Mural_orange_sur_facade_tropicale.png", "label": "Find us at 58 Kim Yam Road", "label_mobile": "58 Kim Yam Rd", "alt": "The New Bahru building with its orange New Bahru mural and the address 46 and 58 Kim Yam Road", "focal": "centre" } },
+        "m4": { "type": "media", "settings": { "image": "shopify://shop_images/Cocotiers_refuge_boise_et_coffret_cadeau-5.png", "label": "Coconut Beach & Woodland Retreat", "label_mobile": "Coconut Beach", "alt": "Close-up of Coconut Beach and Woodland Retreat products and gift boxes on the counter", "focal": "centre" } },
+        "m5": { "type": "media", "settings": { "image": "shopify://shop_images/Produits_verts_et_sticker_rose-3.png", "label": "Small rituals, brighter days", "label_mobile": "Small rituals", "alt": "Corner of the cardboard stand with neon stickers reading Small rituals brighter days and Follow your nose", "focal": "centre" } },
+        "loc_flagship": { "type": "location", "settings": {
+          "handle": "flagship",
+          "tab_name": "Flagship · Takashimaya", "tab_name_mobile": "Flagship · Taka", "tab_tag": "All year",
+          "eyebrow": "Our flagship · Orchard · Open all week", "eyebrow_mobile": "Our flagship · Orchard",
+          "script_line": "come say hi.", "heading": "You've reached: Takashimaya",
+          "text": "Our home in Orchard, open seven days a week. The full range on the shelves, gifts wrapped while you wait, and the refill bar where your bottles start their next journey.",
+          "where_title": "Where", "where_line": "Takashimaya Shopping Centre\n391 Orchard Road · [Level / unit]",
+          "when_title": "When", "when_line": "Open daily\n10am–9.30pm",
+          "shelves": "The full range · Gift sets · Refill bar",
+          "show_highlight": true, "highlight_big": "Refill & Repeat",
+          "highlight_text": "<p><strong>Bring any bottle,</strong> ours or someone else's. We sterilise it and fill it in front of you.</p>",
+          "card_caption_left": "Postcard · Takashimaya", "postmark_small": "Open daily", "postmark_big": "10am–9.30pm",
+          "illustration_label": "The flagship, Orchard", "media_note": "Store photos coming soon · illustration for now",
+          "button_label": "Get directions →", "maps_url": "https://maps.google.com/?q=Takashimaya+Shopping+Centre+391+Orchard+Road+Singapore",
+          "link_label": "How refills work", "link_url": "/pages/refill-repeat"
+        } }
+      },
+      "block_order": ["loc_popup", "m1", "m2", "m3", "m4", "m5", "loc_flagship"],
+      "settings": { "label": "Visit us · Singapore" }
+    },
     "hero": {
       "type": "postcard-hero",
       "blocks": {
@@ -453,6 +496,7 @@
   },
   "order": [
     "hero",
+    "visit_banner",
     "christmas_banner",
     "coconut_promo",
     "worlds_quick",
