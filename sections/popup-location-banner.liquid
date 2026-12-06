@@ -1,0 +1,334 @@
+{%- comment -%}
+  Pop-up location banner — reusable "you've reached: {place}" homepage band for a
+  temporary Postcard pop-up. One media gallery (photos and/or a video) on one side,
+  a "postcard" card with a date postmark, and a details ticket + offer on the other.
+
+  Reusable: the next pop-up only needs new media + copy in the theme editor. Nothing
+  here is hard-coded to New Bahru except the schema defaults.
+
+  Design system: reuses .eyebrow, .script, .h-display, .btn, .tlink, .ph, .postmark
+  from assets/tokens.css. Everything section-specific lives in
+  assets/section-popup-location-banner.css. No global CSS is touched.
+
+  Auto show/hide: the whole section only renders between start_iso and end_iso
+  (inclusive). Same 'now' | date approach as the Christmas banner's deadline — note
+  that page caching can delay the flip by a few hours.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign start_iso = s.start_iso | default: '2026-12-01'
+  assign end_iso = s.end_iso | default: '2026-12-31'
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign in_window = true
+  if today < start_iso or today > end_iso
+    assign in_window = false
+  endif
+
+  assign total = section.blocks.size
+  if total < 10
+    assign total_str = total | prepend: '0'
+  else
+    assign total_str = total | append: ''
+  endif
+-%}
+
+{%- if in_window and total > 0 -%}
+{{ 'section-popup-location-banner.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="plb"
+  data-plb
+  aria-label="{{ s.heading | default: 'Pop-up location' | escape }}"
+>
+  {%- comment -%} ---- MEDIA STACK (left on desktop, between heading and text on mobile) ---- {%- endcomment -%}
+  <div class="plb__media">
+    <div class="plb__card">
+      <div class="plb__frame ph">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            # focal: prefer the image's own focal point, else the coarse top/centre/bottom select
+            assign focal_pos = '50% 50%'
+            case b.focal
+              when 'top'
+                assign focal_pos = '50% 0%'
+              when 'bottom'
+                assign focal_pos = '50% 100%'
+            endcase
+            if b.image != blank and b.image.presentation.focal_point != blank
+              assign focal_pos = b.image.presentation.focal_point
+            endif
+            assign label = b.label | default: 'Photo'
+          -%}
+          <div
+            class="plb__slide{% if forloop.first %} is-active{% endif %}"
+            id="{{ section.id }}-slide-{{ forloop.index }}"
+            data-slide="{{ forloop.index0 }}"
+            role="group"
+            aria-roledescription="slide"
+            aria-label="{{ forloop.index }} {{ 'sections.popup_location_banner.of' | t }} {{ total }}"
+            {% unless forloop.first %}hidden{% endunless %}
+          >
+            {%- if b.video != blank -%}
+              {%- assign poster = b.video.preview_image | default: b.image -%}
+              <video
+                class="plb__video"
+                playsinline
+                loop
+                muted
+                preload="none"
+                {% if poster != blank %}poster="{{ poster | image_url: width: 1100 }}"{% endif %}
+                aria-label="{{ b.alt | default: label | escape }}"
+              >
+                {%- for source in b.video.sources -%}
+                  <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                {%- endfor -%}
+              </video>
+              <button type="button" class="plb__play" aria-label="{{ 'sections.popup_location_banner.play' | t }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            {%- elsif b.image != blank -%}
+              <img
+                class="plb__img"
+                src="{{ b.image | image_url: width: 1100 }}"
+                srcset="{{ b.image | image_url: width: 520 }} 520w, {{ b.image | image_url: width: 760 }} 760w, {{ b.image | image_url: width: 1100 }} 1100w"
+                sizes="(min-width: 1000px) 520px, 90vw"
+                width="{{ b.image.width }}"
+                height="{{ b.image.height }}"
+                alt="{{ b.alt | default: label | escape }}"
+                style="object-position: {{ focal_pos }};"
+                {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              >
+            {%- else -%}
+              <span class="plb__ph-label">{{ label | escape }}</span>
+            {%- endif -%}
+
+            <span class="plb__tag">{{ label | escape }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="plb__caption">
+        <span class="plb__caption-left">{{ s.card_caption_left | default: 'Postcard' | escape }}</span>
+        <span class="plb__num" aria-hidden="true" data-plb-num data-total="{{ total_str }}">{{ 'sections.popup_location_banner.no' | t }} 01 {{ 'sections.popup_location_banner.of' | t }} {{ total_str }}</span>
+      </div>
+
+      {%- if s.postmark_small != blank or s.postmark_big != blank -%}
+        {%- assign pm_aria = s.postmark_small | strip | append: ', ' | append: s.postmark_big | strip -%}
+        <span class="postmark postmark--yellow plb__postmark" role="img" aria-label="{{ pm_aria | escape }}">
+          <span class="plb__postmark-ring" aria-hidden="true"></span>
+          {%- if s.postmark_small != blank -%}<span class="plb__postmark-sm">{{ s.postmark_small | escape }}</span>{%- endif -%}
+          {%- if s.postmark_big != blank -%}<span class="plb__postmark-lg">{{ s.postmark_big | escape }}</span>{%- endif -%}
+        </span>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Thumbnails: one per media block ---- {%- endcomment -%}
+    <div class="plb__thumbs" role="group" aria-label="{{ 'sections.popup_location_banner.gallery' | t }}" style="grid-template-columns: repeat({{ total }}, minmax(0, 1fr));">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign label = b.label_mobile | default: b.label | default: 'Photo'
+          assign long_label = b.label | default: label
+        -%}
+        <button
+          type="button"
+          class="plb__thumb ph{% if forloop.first %} is-active{% endif %}"
+          data-plb-thumb="{{ forloop.index0 }}"
+          aria-controls="{{ section.id }}-slide-{{ forloop.index }}"
+          aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+          aria-label="{{ 'sections.popup_location_banner.show_photo' | t: n: forloop.index, label: long_label }}"
+          {{ block.shopify_attributes }}
+        >
+          {%- if b.video != blank -%}
+            {%- assign poster = b.video.preview_image | default: b.image -%}
+            {%- if poster != blank -%}
+              <img src="{{ poster | image_url: width: 200 }}" alt="" width="200" height="84" loading="lazy">
+            {%- endif -%}
+            <span class="plb__thumb-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          {%- elsif b.image != blank -%}
+            <img src="{{ b.image | image_url: width: 200 }}" alt="" width="200" height="84" loading="lazy">
+          {%- else -%}
+            <span class="plb__thumb-label">{{ label | escape }}</span>
+          {%- endif -%}
+        </button>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- comment -%} ---- CONTENT COLUMN ---- {%- endcomment -%}
+  <div class="plb__content">
+    {%- if s.eyebrow != blank -%}<p class="eyebrow plb__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+    {%- if s.script_line != blank -%}<p class="script plb__script">{{ s.script_line | escape }}</p>{%- endif -%}
+    {%- if s.heading != blank -%}<h2 class="h-display plb__heading">{{ s.heading | escape }}</h2>{%- endif -%}
+    {%- if s.text != blank -%}<p class="plb__text">{{ s.text | escape }}</p>{%- endif -%}
+
+    <dl class="plb__ticket">
+      <div class="plb__ticket-cell">
+        <dt class="plb__ticket-label">{{ 'sections.popup_location_banner.where' | t }}</dt>
+        <dd class="plb__ticket-text">{% if s.location_name != blank %}<strong>{{ s.location_name | escape }}</strong>{% endif %}{% if s.address != blank %}<br>{{ s.address | escape }}{% endif %}</dd>
+      </div>
+      <div class="plb__ticket-cell">
+        <dt class="plb__ticket-label">{{ 'sections.popup_location_banner.when' | t }}</dt>
+        <dd class="plb__ticket-text">{% if s.dates_label != blank %}<strong>{{ s.dates_label | escape }}</strong>{% endif %}{% if s.hours_label != blank %}<br>{{ s.hours_label | escape }}{% endif %}</dd>
+      </div>
+      <div class="plb__ticket-cell">
+        <dt class="plb__ticket-label">{{ 'sections.popup_location_banner.shelves' | t }}</dt>
+        <dd class="plb__ticket-text">{{ s.ranges | escape }}</dd>
+      </div>
+    </dl>
+
+    {%- if s.show_offer -%}
+      {%- if s.offer_big != blank or s.offer_text != blank -%}
+        <div class="plb__offer">
+          {%- if s.offer_big != blank -%}<span class="plb__offer-big">{{ s.offer_big | escape }}</span>{%- endif -%}
+          {%- if s.offer_text != blank -%}<span class="plb__offer-text">{{ s.offer_text }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="plb__actions">
+      {%- if s.button_label != blank -%}
+        {%- assign maps_href = s.maps_url | default: 'https://maps.google.com/?q=58+Kim+Yam+Road+Singapore' -%}
+        <a class="btn plb__cta" href="{{ maps_href }}" target="_blank" rel="noopener">{{ s.button_label | escape }}</a>
+      {%- endif -%}
+      {%- if s.link_label != blank -%}
+        {%- assign ranges_url = s.link_collection.url | default: '/collections/all' -%}
+        <a class="tlink plb__link" href="{{ ranges_url }}">{{ s.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.currentScript && document.currentScript.previousElementSibling;
+    // currentScript may point at the <section>'s following node; find the nearest un-inited banner instead.
+    var scopes = document.querySelectorAll('.plb[data-plb]:not([data-plb-ready])');
+    scopes.forEach(function (plb) {
+      plb.setAttribute('data-plb-ready', '');
+      var thumbs = plb.querySelectorAll('[data-plb-thumb]');
+      var slides = plb.querySelectorAll('[data-slide]');
+      var num = plb.querySelector('[data-plb-num]');
+      var noWord = num ? (num.textContent.trim().split(/\s+/)[0]) : 'No.';
+      var total = num ? num.getAttribute('data-total') : String(slides.length);
+      var ofWord = 'of';
+      // keep the localized "of" from the server-rendered counter
+      if (num) {
+        var parts = num.textContent.trim().split(/\s+/);
+        if (parts.length >= 4) ofWord = parts[2];
+      }
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+      function select(i) {
+        slides.forEach(function (sl, idx) {
+          var on = idx === i;
+          sl.classList.toggle('is-active', on);
+          if (on) { sl.removeAttribute('hidden'); } else {
+            sl.setAttribute('hidden', '');
+            var v = sl.querySelector('video');
+            if (v && !v.paused) { v.pause(); }
+            var pb = sl.querySelector('.plb__play');
+            if (pb) { pb.hidden = false; }
+          }
+        });
+        thumbs.forEach(function (t, idx) {
+          var on = idx === i;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (num) { num.textContent = noWord + ' ' + pad(i + 1) + ' ' + ofWord + ' ' + total; }
+      }
+
+      thumbs.forEach(function (t, idx) {
+        t.addEventListener('click', function () { select(idx); });
+      });
+
+      // Video: click the play button to start (muted, inline, looped) and reveal controls.
+      slides.forEach(function (sl) {
+        var btn = sl.querySelector('.plb__play');
+        var v = sl.querySelector('video');
+        if (btn && v) {
+          btn.addEventListener('click', function () {
+            v.controls = true;
+            var p = v.play();
+            if (p && p.catch) { p.catch(function () {}); }
+            btn.hidden = true;
+          });
+        }
+      });
+    });
+  })();
+</script>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pop-up location banner",
+  "tag": "section",
+  "class": "section-popup-location-banner",
+  "settings": [
+    { "type": "paragraph", "content": "A dated pop-up banner with a photo/video gallery. It shows only between the start and end dates below (page caching may delay the flip by a few hours). Reusable: for the next pop-up, swap the media blocks and copy." },
+
+    { "type": "header", "content": "Dates (auto show/hide)" },
+    { "type": "text", "id": "start_iso", "label": "Start date (ISO)", "default": "2026-12-01", "info": "YYYY-MM-DD. The section appears from this date." },
+    { "type": "text", "id": "end_iso", "label": "End date (ISO)", "default": "2026-12-31", "info": "YYYY-MM-DD. The section hides itself after this date." },
+
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "December pop-up · Now open" },
+    { "type": "text", "id": "script_line", "label": "Script line", "default": "wish you were here." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You've reached: New Bahru" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "All December, our pop-up at The Factory Block is your nearest destination for self care. Smell every world, wrap up a gift, and take a little something home." },
+
+    { "type": "header", "content": "Details ticket" },
+    { "type": "text", "id": "location_name", "label": "Where — name", "default": "The Factory Block, New Bahru" },
+    { "type": "text", "id": "address", "label": "Where — address", "default": "58 Kim Yam Road" },
+    { "type": "text", "id": "dates_label", "label": "When — dates", "default": "1–31 December" },
+    { "type": "text", "id": "hours_label", "label": "When — hours", "default": "Daily, 10am–10pm" },
+    { "type": "text", "id": "ranges", "label": "On the shelves", "default": "Ritual In A Box · Anywhere Fragrance & body · Merch" },
+
+    { "type": "header", "content": "Offer strip" },
+    { "type": "checkbox", "id": "show_offer", "label": "Show offer strip", "default": true },
+    { "type": "text", "id": "offer_big", "label": "Offer — big", "default": "10% off" },
+    { "type": "richtext", "id": "offer_text", "label": "Offer — text", "default": "<p><strong>Pop-up exclusive.</strong> Sign up with us at the pop-up and get 10% off your first order.</p>" },
+
+    { "type": "header", "content": "Card & postmark" },
+    { "type": "text", "id": "card_caption_left", "label": "Card caption (left)", "default": "Postcard · New Bahru" },
+    { "type": "text", "id": "postmark_small", "label": "Postmark — small line", "default": "Open daily" },
+    { "type": "text", "id": "postmark_big", "label": "Postmark — big line", "default": "1–31 Dec" },
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Get directions →" },
+    { "type": "url", "id": "maps_url", "label": "Button URL (maps)", "info": "Defaults to a Google Maps search for the address if left blank." },
+    { "type": "text", "id": "link_label", "label": "Text link label", "default": "Shop the ranges" },
+    { "type": "collection", "id": "link_collection", "label": "Text link collection", "info": "Defaults to /collections/all if unset." }
+  ],
+  "blocks": [
+    {
+      "type": "media",
+      "name": "Media",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "video", "id": "video", "label": "Video (optional)", "info": "If set, shows a poster with a play button. Plays muted, inline, looped; never autoplays with sound." },
+        { "type": "text", "id": "label", "label": "Label", "info": "Shown on the photo and under the card." },
+        { "type": "text", "id": "label_mobile", "label": "Short label (mobile)" },
+        { "type": "text", "id": "alt", "label": "Alt text", "info": "Describe the photo for screen readers." },
+        { "type": "select", "id": "focal", "label": "Focal point", "default": "centre", "info": "Coarse crop. For precise framing, set the image's focal point in Files — it takes priority.", "options": [
+          { "value": "top", "label": "Top" },
+          { "value": "centre", "label": "Centre" },
+          { "value": "bottom", "label": "Bottom" }
+        ] }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    { "name": "Pop-up location banner", "blocks": [ { "type": "media" }, { "type": "media" }, { "type": "media" } ] }
+  ]
+}
+{% endschema %}

@@ -9,6 +9,20 @@
  */
 {
   "sections": {
+    "popup_banner": {
+      "type": "popup-location-banner",
+      "blocks": {
+        "m1": { "type": "media", "settings": { "image": "shopify://shop_images/Vue_panoramique_du_stand_en_boutique-4.png", "label": "The stand in The Factory", "label_mobile": "The stand", "alt": "The Postcard pop-up stand of cardboard counters under the strung ceiling of The Factory Block, New Bahru", "focal": "centre" } },
+        "m2": { "type": "media", "settings": { "image": "shopify://shop_images/Vue_rapprochee_du_stand_Wild_Flowers-1.png", "label": "All the worlds, end to end", "label_mobile": "End to end", "alt": "Shoppers along the full length of the Postcard stand, with Wild Flowers and Coconut Beach destination cards", "focal": "centre" } },
+        "m3": { "type": "media", "settings": { "image": "shopify://shop_images/New_Bahru_Mural_orange_sur_facade_tropicale.png", "label": "Find us at 58 Kim Yam Road", "label_mobile": "58 Kim Yam Rd", "alt": "The New Bahru building with its orange New Bahru mural and the address 46 and 58 Kim Yam Road", "focal": "centre" } },
+        "m4": { "type": "media", "settings": { "image": "shopify://shop_images/Cocotiers_refuge_boise_et_coffret_cadeau-5.png", "label": "Coconut Beach & Woodland Retreat", "label_mobile": "Coconut Beach", "alt": "Close-up of Coconut Beach and Woodland Retreat products and gift boxes on the counter", "focal": "centre" } },
+        "m5": { "type": "media", "settings": { "image": "shopify://shop_images/Produits_verts_et_sticker_rose-3.png", "label": "Small rituals, brighter days", "label_mobile": "Small rituals", "alt": "Corner of the cardboard stand with neon stickers reading Small rituals brighter days and Follow your nose", "focal": "centre" } }
+      },
+      "block_order": ["m1", "m2", "m3", "m4", "m5"],
+      "settings": {
+        "maps_url": "https://maps.google.com/?q=58+Kim+Yam+Road+Singapore"
+      }
+    },
     "hero": {
       "type": "postcard-hero",
       "blocks": {
@@ -453,6 +467,7 @@
   },
   "order": [
     "hero",
+    "popup_banner",
     "christmas_banner",
     "coconut_promo",
     "worlds_quick",
