@@ -17,7 +17,8 @@
 <section class="pc-vb">
   <div class="container pc-vb__inner">
     <div class="pc-vb__stamp">
-      {% render 'stamp', name: world_name | default: 'Postcard', family: stamp_family, color: world_color, size: 'sm' %}
+      {%- assign vb_stamp_name = world_name | default: 'Postcard' -%}
+      {% render 'stamp', name: vb_stamp_name, family: stamp_family, color: world_color, size: 'sm' %}
     </div>
     <p class="h-typewriter pc-vb__quote">&ldquo;{{ quote }}&rdquo;</p>
   </div>
