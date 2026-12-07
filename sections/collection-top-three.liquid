@@ -1,0 +1,54 @@
+{%- comment -%}
+  Most sent — 3 curated "most sent" products from custom.top_products (exactly 3),
+  with section-setting fallbacks. Hidden when fewer than 3 are available.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign tops = collection.metafields.custom.top_products.value
+  assign have = 0
+  if tops != blank
+    assign have = tops.size
+  elsif s.product_1 != blank and s.product_2 != blank and s.product_3 != blank
+    assign have = 3
+  endif
+-%}
+{%- if have >= 3 -%}
+{{ 'section-collection-top-three.css' | asset_url | stylesheet_tag }}
+<section class="ct3">
+  <div class="ct3__inner">
+    <header class="ct3__header">
+      <div class="ct3__head-copy">
+        {%- if s.eyebrow != blank -%}<p class="eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="h-display ct3__title">{{ s.heading | escape }}</h2>{%- endif -%}
+      </div>
+      {%- if s.subheading != blank -%}<p class="ct3__sub">{{ s.subheading | escape }}</p>{%- endif -%}
+    </header>
+    <div class="ct3__grid">
+      {%- if tops != blank -%}
+        {%- for product in tops limit: 3 -%}{%- render 'collection-top-card', product: product, rank: forloop.index -%}{%- endfor -%}
+      {%- else -%}
+        {%- render 'collection-top-card', product: s.product_1, rank: 1 -%}
+        {%- render 'collection-top-card', product: s.product_2, rank: 2 -%}
+        {%- render 'collection-top-card', product: s.product_3, rank: 3 -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Most sent (top 3)",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Most sent" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Postcards we send most often." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Ranked by what Singapore keeps reordering." },
+    { "type": "paragraph", "content": "Products come from collection metafield custom.top_products (exactly 3). The pickers below are fallbacks." },
+    { "type": "product", "id": "product_1", "label": "Product 1 (fallback)" },
+    { "type": "product", "id": "product_2", "label": "Product 2 (fallback)" },
+    { "type": "product", "id": "product_3", "label": "Product 3 (fallback)" }
+  ],
+  "presets": [{ "name": "Most sent (top 3)" }]
+}
+{% endschema %}

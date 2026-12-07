@@ -1,0 +1,47 @@
+{%- comment -%}
+  Refill band — ink band driving to the refill flagship. Hidden when the section is
+  switched off or no product in the collection is refillable. No discount wording.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign any_refill = false
+  for p in collection.products limit: 120
+    if p.metafields.custom.refillable.value
+      assign any_refill = true
+      break
+    endif
+  endfor
+-%}
+{%- if s.show_refill_band and any_refill -%}
+{{ 'section-collection-refill-band.css' | asset_url | stylesheet_tag }}
+<section class="crb">
+  <div class="crb__inner">
+    {%- if s.show_postmark -%}
+      <span class="postmark postmark--yellow crb__postmark" aria-hidden="true">Refill &amp; Repeat<br>· Orchard ·</span>
+    {%- endif -%}
+    <div class="crb__copy">
+      {%- if s.heading != blank -%}<h2 class="h-display crb__title">{{ s.heading | escape }}</h2>{%- endif -%}
+      {%- if s.text != blank -%}<p class="crb__text">{{ s.text | escape }}</p>{%- endif -%}
+    </div>
+    {%- if s.button_label != blank -%}
+      <a class="btn crb__cta" href="{{ s.button_link | default: '/pages/refill' }}">{{ s.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Refill band",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_refill_band", "label": "Show refill band", "default": true, "info": "Also hides automatically when no product in the collection is refillable." },
+    { "type": "checkbox", "id": "show_postmark", "label": "Show postmark", "default": true },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Bring it back. We'll top you up." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Bring any bottle to our flagship at Takashimaya, Orchard. We sterilise it on the spot and refill it in your world. Open daily, 10am – 9:30pm." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "How refills work →" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Refill band" }]
+}
+{% endschema %}

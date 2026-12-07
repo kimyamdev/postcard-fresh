@@ -1,0 +1,265 @@
+{%- comment -%}
+  Category grid — native storefront filters (collection.filters) + sort + product
+  grid with an inline education panel and empty state. Mobile: sticky Filter/Sort
+  bar + full-screen filter drawer. Add to bag reuses the theme cart.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign cols = s.columns_desktop | default: 3 | plus: 0
+  assign per = s.products_per_page | default: 24 | plus: 0
+  assign edu_rows = s.education_after_rows | default: 2 | plus: 0
+  assign edu_after = cols | times: edu_rows
+
+  assign edu_heading = collection.metafields.custom.edu_heading | default: s.edu_heading
+  assign edu_body = collection.metafields.custom.edu_body | default: s.edu_body
+  assign edu_link = collection.metafields.custom.edu_link | default: s.edu_link
+  assign show_edu = false
+  if s.show_education_panel and edu_heading != blank and collection.products_count > edu_after
+    assign show_edu = true
+  endif
+
+  assign fid = 'ccg-form-' | append: section.id
+  assign active_count = 0
+  for f in collection.filters
+    for v in f.active_values
+      assign active_count = active_count | plus: 1
+    endfor
+  endfor
+-%}
+{{ 'section-collection-category-grid.css' | asset_url | stylesheet_tag }}
+
+{%- paginate collection.products by per -%}
+<section class="ccg" data-ccg>
+  <div class="ccg__inner">
+
+    <div class="ccg__mbar">
+      <button type="button" class="ccg__mbtn ccg__mbtn--ink" data-ccg-open aria-haspopup="dialog">Filter{% if active_count > 0 %} ({{ active_count }}){% endif %}</button>
+      <label class="ccg__mbtn ccg__msort">Sort
+        <select data-ccg-msort aria-label="Sort by">
+          {%- for opt in collection.sort_options -%}<option value="{{ opt.value }}"{% if opt.value == collection.sort_by %} selected{% endif %}>{{ opt.name }}</option>{%- endfor -%}
+        </select>
+      </label>
+    </div>
+
+    <div class="ccg__layout">
+      <aside class="ccg__filters" data-ccg-drawer role="dialog" aria-modal="true" aria-label="Filter products" aria-hidden="true">
+        <form class="ccg__form" id="{{ fid }}" method="get" action="{{ collection.url }}">
+          {%- if collection.sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{%- endif -%}
+          <div class="ccg__fhead">
+            <span class="h-display ccg__ftitle">Filter</span>
+            <a class="tlink ccg__clear" href="{{ collection.url }}">Clear all</a>
+            <button type="button" class="ccg__fclose" data-ccg-close aria-label="Close filters">&times;</button>
+          </div>
+
+          {%- for f in collection.filters -%}
+            {%- assign pn = f.param_name -%}
+            {%- if pn == 'filter.p.product_type' or pn == 'filter.p.vendor' -%}{%- continue -%}{%- endif -%}
+
+            {%- if f.type == 'price_range' -%}
+              <div class="ccg__fgroup">
+                <span class="ccg__flabel">{{ f.label | escape }}</span>
+                <div class="ccg__price">
+                  <input class="ccg__pinput" type="number" inputmode="decimal" name="{{ f.min_value.param_name }}" placeholder="Min" value="{{ f.min_value.value }}" min="0" onchange="this.form.submit()">
+                  <span aria-hidden="true">–</span>
+                  <input class="ccg__pinput" type="number" inputmode="decimal" name="{{ f.max_value.param_name }}" placeholder="Max" value="{{ f.max_value.value }}" min="0" onchange="this.form.submit()">
+                </div>
+              </div>
+
+            {%- elsif pn contains 'refillable' or f.type == 'boolean' -%}
+              {%- for v in f.values -%}
+                {%- if v.value == '1' or v.value == 'true' -%}
+                  <div class="ccg__fgroup">
+                    <label class="ccg__switch">
+                      <input type="checkbox" name="{{ f.param_name }}" value="{{ v.value }}" {% if v.active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="ccg__switch-track" aria-hidden="true"></span>
+                      <span class="ccg__switch-label">Refillable in store</span>
+                    </label>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+
+            {%- elsif pn contains 'scent' -%}
+              <details class="ccg__fgroup ccg__details">
+                <summary class="ccg__flabel">{{ f.label | escape }}</summary>
+                <ul class="ccg__flist">
+                  {%- for v in f.values -%}
+                    <li class="ccg__frow"><label class="ccg__check"><input type="checkbox" name="{{ f.param_name }}" value="{{ v.value }}" {% if v.active %}checked{% endif %} onchange="this.form.submit()"><span class="ccg__box" aria-hidden="true"></span><span class="ccg__fname">{{ v.label | escape }}</span><span class="ccg__fcount">{{ v.count }}</span></label></li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+
+            {%- else -%}
+              {%- comment -%} World (or any list filter) — rows with colour swatch when it's the world filter {%- endcomment -%}
+              {%- assign is_world = false -%}
+              {%- if pn contains 'world' -%}{%- assign is_world = true -%}{%- endif -%}
+              <div class="ccg__fgroup">
+                <span class="ccg__flabel">{{ f.label | escape }}</span>
+                <ul class="ccg__flist">
+                  {%- for v in f.values -%}
+                    {%- liquid
+                      assign sw = ''
+                      if is_world
+                        assign wl = v.label | downcase
+                        case wl
+                          when 'hotel lobby'
+                            assign sw = '#E8C36A'
+                          when 'moon bloom'
+                            assign sw = '#5C6688'
+                          when 'coconut beach'
+                            assign sw = '#E8B796'
+                          when 'wild flowers'
+                            assign sw = '#C7A8D6'
+                          when 'woodland retreat'
+                            assign sw = '#6E7F58'
+                          when 'icy peaks'
+                            assign sw = '#9CC4D6'
+                          when 'bath house'
+                            assign sw = '#B07A4E'
+                          else
+                            assign sw = '#C4C5CE'
+                        endcase
+                      endif
+                    -%}
+                    <li class="ccg__frow"><label class="ccg__check"><input type="checkbox" name="{{ f.param_name }}" value="{{ v.value }}" {% if v.active %}checked{% endif %} onchange="this.form.submit()"><span class="ccg__box" aria-hidden="true"></span>{% if is_world %}<span class="ccg__swatch" style="background: {{ sw }};" aria-hidden="true"></span>{% endif %}<span class="ccg__fname">{{ v.label | escape }}</span><span class="ccg__fcount">{{ v.count }}</span></label></li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+
+          <span class="postmark ccg__fpostmark" aria-hidden="true">Refill · Orchard · SG</span>
+          <noscript><button class="btn btn--small" type="submit">Apply filters</button></noscript>
+
+          <div class="ccg__ffoot">
+            <a class="tlink" href="{{ collection.url }}">Clear</a>
+            <button type="submit" class="btn">Show {{ collection.products_count }} postcard{{ collection.products_count | pluralize: '', 's' }}</button>
+          </div>
+        </form>
+      </aside>
+      <div class="ccg__backdrop" data-ccg-close hidden></div>
+
+      <div class="ccg__main">
+        <div class="ccg__toolbar">
+          <span class="ccg__count" aria-live="polite">{{ collection.products_count }} postcard{{ collection.products_count | pluralize: '', 's' }}</span>
+          {%- if active_count > 0 -%}
+            <div class="ccg__chips">
+              {%- for f in collection.filters -%}{%- for v in f.active_values -%}
+                <a class="ccg__chip" href="{{ v.url_to_remove }}">{{ v.label | escape }} <span aria-hidden="true">&times;</span></a>
+              {%- endfor -%}{%- endfor -%}
+            </div>
+          {%- endif -%}
+          <label class="ccg__sortwrap">Sort
+            <select class="ccg__sort" name="sort_by" form="{{ fid }}" onchange="this.form.submit()">
+              {%- for opt in collection.sort_options -%}<option value="{{ opt.value }}"{% if opt.value == collection.sort_by %} selected{% endif %}>{{ opt.name }}</option>{%- endfor -%}
+            </select>
+          </label>
+        </div>
+
+        {%- if collection.products.size == 0 -%}
+          <div class="ccg__empty">
+            <span class="postmark ccg__empty-pm" aria-hidden="true">Return to<br>sender</span>
+            <p class="ccg__empty-text">No postcards match those filters yet — try broadening your search.</p>
+            <a class="btn btn--ghost" href="{{ collection.url }}">Clear filters</a>
+          </div>
+        {%- else -%}
+          <div class="ccg__grid" style="--cols: {{ cols }};">
+            {%- for product in collection.products -%}
+              {%- render 'collection-grid-card', product: product -%}
+              {%- if show_edu and forloop.index == edu_after -%}
+                {%- render 'collection-edu-panel', heading: edu_heading, body: edu_body, link: edu_link, link_label: s.edu_link_label, box1_title: s.edu_box1_title, box1_line: s.edu_box1_line, box2_title: s.edu_box2_title, box2_line: s.edu_box2_line -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <div class="ccg__pagination">{{ paginate | default_pagination }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endpaginate -%}
+
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  while (root && !(root.matches && root.matches('[data-ccg]'))) { root = root.previousElementSibling; }
+  if (!root) return;
+  var drawer = root.querySelector('[data-ccg-drawer]');
+  var backdrop = root.querySelector('.ccg__backdrop');
+  var openBtn = root.querySelector('[data-ccg-open]');
+  var lastFocus = null;
+
+  function focusables() { return drawer.querySelectorAll('a[href],button:not([disabled]),input,select,summary,[tabindex]:not([tabindex="-1"])'); }
+  function open() {
+    lastFocus = document.activeElement;
+    drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false');
+    if (backdrop) backdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var f = focusables(); if (f.length) f[0].focus();
+    document.addEventListener('keydown', onKey);
+  }
+  function close() {
+    drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true');
+    if (backdrop) backdrop.hidden = true;
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', onKey);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') {
+      var f = focusables(); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  if (openBtn) openBtn.addEventListener('click', open);
+  root.querySelectorAll('[data-ccg-close]').forEach(function (b) { b.addEventListener('click', close); });
+
+  // Mobile sort select — navigate to the sorted URL (not part of the filter form).
+  var msort = root.querySelector('[data-ccg-msort]');
+  if (msort) msort.addEventListener('change', function () {
+    var u = new URL(window.location.href);
+    u.searchParams.set('sort_by', msort.value);
+    window.location.href = u.toString();
+  });
+
+  // "Added ✓" feedback.
+  window.addEventListener('pc-just-added', function (e) {
+    var title = e.detail && e.detail.product_title;
+    if (!title) return;
+    var sel = window.CSS && CSS.escape ? CSS.escape(title) : title;
+    root.querySelectorAll('.ccg-card__form[data-product-title="' + sel + '"]').forEach(function (form) {
+      var btn = form.querySelector('[data-add]'); if (!btn) return;
+      setTimeout(function () {
+        btn.classList.add('is-added'); btn.textContent = 'Added ✓';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function () { btn.classList.remove('is-added'); btn.textContent = btn.getAttribute('data-add-label') || 'Add to bag'; }, 2000);
+      }, 60);
+    });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Category grid",
+  "tag": "section",
+  "settings": [
+    { "type": "select", "id": "columns_desktop", "label": "Columns (desktop)", "default": "3", "options": [ { "value": "3", "label": "3" }, { "value": "4", "label": "4" } ] },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 36, "step": 2, "default": 24 },
+    { "type": "header", "content": "Education panel" },
+    { "type": "checkbox", "id": "show_education_panel", "label": "Show education panel", "default": true },
+    { "type": "range", "id": "education_after_rows", "label": "Insert after N rows", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "text", "id": "edu_heading", "label": "Heading (fallback for custom.edu_heading)" },
+    { "type": "textarea", "id": "edu_body", "label": "Body (fallback for custom.edu_body)" },
+    { "type": "url", "id": "edu_link", "label": "Link (fallback for custom.edu_link)" },
+    { "type": "text", "id": "edu_link_label", "label": "Link label", "default": "How it works →" },
+    { "type": "text", "id": "edu_box1_title", "label": "Box 1 title" },
+    { "type": "text", "id": "edu_box1_line", "label": "Box 1 line" },
+    { "type": "text", "id": "edu_box2_title", "label": "Box 2 title" },
+    { "type": "text", "id": "edu_box2_line", "label": "Box 2 line" }
+  ],
+  "presets": [{ "name": "Category grid" }]
+}
+{% endschema %}

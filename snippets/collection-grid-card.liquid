@@ -1,0 +1,58 @@
+{%- comment -%}
+  Collection grid product card. Param: product. Square multiply photo, refillable
+  badge, meta row (scent family · format), title, buy row. Add to bag reuses the
+  theme cart (pc-pdp-buy__form -> postcard-cart.js -> drawer).
+{%- endcomment -%}
+{%- liquid
+  assign p = product
+  assign w = p.metafields.postcard.world.value
+  assign wname = ''
+  assign fam = ''
+  if w
+    assign wname = w.name
+    assign fam = w.family
+  else
+    assign wname = p.metafields.custom.world
+  endif
+  if fam == blank
+    assign fam = p.metafields.custom.scent_family
+  endif
+  assign fmt = p.type
+  assign refill = p.metafields.custom.refillable.value
+  assign variant = p.selected_or_first_available_variant
+  assign avail = 0
+  for v in p.variants
+    if v.available
+      assign avail = avail | plus: 1
+    endif
+  endfor
+  assign alt = p.featured_image.alt | default: p.title
+-%}
+<article class="ccg-card">
+  <a class="ccg-card__media" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+    {%- if p.featured_image -%}
+      {{ p.featured_image | image_url: width: 640 | image_tag: widths: '280, 420, 560, 640', sizes: '(max-width: 749px) 46vw, 300px', loading: 'lazy', alt: alt, class: 'ccg-card__img' }}
+    {%- else -%}<span class="ccg-card__img ph ph--world">{{ p.title | escape }}</span>{%- endif -%}
+    {%- if refill -%}<span class="ccg-card__refill" aria-hidden="true">Refillable</span>{%- endif -%}
+  </a>
+  <div class="ccg-card__meta" aria-hidden="true">
+    {%- if fam != blank -%}<span class="eyebrow">{{ fam | escape }}</span>{%- endif -%}
+    {%- if fam != blank and fmt != blank -%}<span class="ccg-card__dot"></span>{%- endif -%}
+    {%- if fmt != blank -%}<span class="eyebrow">{{ fmt | escape }}</span>{%- endif -%}
+  </div>
+  <h3 class="h-typewriter ccg-card__title"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+  <div class="ccg-card__buy">
+    <span class="ccg-card__price">{% if p.price_varies %}From {{ p.price_min | money }}{% else %}{{ p.price | money }}{% endif %}</span>
+    {%- if p.available == false -%}
+      <button class="btn btn--small ccg-card__add" type="button" disabled>Sold out</button>
+    {%- elsif avail > 1 -%}
+      <a class="btn btn--small ccg-card__add" href="{{ p.url }}">Choose size</a>
+    {%- else -%}
+      <form class="ccg-card__form pc-pdp-buy__form" action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" data-product-title="{{ p.title | escape }}">
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button class="btn btn--small ccg-card__add" type="submit" name="add" data-add data-add-label="Add to bag" aria-label="Add {{ p.title | escape }} to bag">Add to bag</button>
+      </form>
+    {%- endif -%}
+  </div>
+</article>

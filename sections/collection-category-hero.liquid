@@ -1,0 +1,92 @@
+{%- comment -%}
+  Category hero — headline + intro + free-from labels on the left, a polaroid hero
+  image (best-sellers build) on the right. Content comes from collection metafields
+  with section-setting fallbacks; image from collection.image.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign m = collection.metafields.custom
+
+  assign eyebrow = m.hero_eyebrow | default: s.eyebrow
+  assign headline = m.hero_headline | default: s.headline | default: collection.title
+  assign caption = m.hero_caption | default: s.caption
+
+  assign intro = collection.description
+  if intro == blank
+    assign intro = s.intro
+  endif
+
+  assign hero_img = collection.image
+  if hero_img == blank and s.image != blank
+    assign hero_img = s.image
+  endif
+  assign img_alt = hero_img.alt | default: headline
+
+  assign postmark = m.hero_postmark | default: s.postmark_text
+  assign count = collection.products_count
+  assign free_from = m.free_from.value
+  if free_from == blank and s.free_from != blank
+    assign free_from = s.free_from | newline_to_br | split: '<br />'
+  endif
+-%}
+{{ 'section-collection-category-hero.css' | asset_url | stylesheet_tag }}
+
+<section class="cch">
+  <div class="cch__inner">
+    {%- if s.show_postmark and postmark != blank -%}
+      <span class="postmark postmark--yellow cch__postmark" aria-hidden="true">{{ postmark }}</span>
+    {%- endif -%}
+    <div class="cch__copy">
+      {%- if eyebrow != blank -%}
+        <p class="eyebrow cch__eyebrow">{{ eyebrow | escape }}{% if count > 0 %} &middot; {{ count }} postcard{{ count | pluralize: '', 's' }}{% endif %}</p>
+      {%- endif -%}
+      <h1 class="h-display cch__headline">{{ headline | escape }}</h1>
+      {%- if intro != blank -%}<div class="cch__intro">{{ intro }}</div>{%- endif -%}
+      {%- if free_from != blank and free_from.size > 0 -%}
+        <ul class="cch__freefrom" aria-label="Free from">
+          {%- for item in free_from -%}
+            {%- assign label = item | strip -%}
+            {%- if label != blank -%}<li class="cch__ff">{{ label | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="cch__media">
+      <div class="cch__polaroid">
+        <span class="cch__tape" aria-hidden="true"></span>
+        <div class="cch__photo">
+          {%- if hero_img -%}
+            {{ hero_img | image_url: width: 1000 | image_tag: widths: '420, 640, 840, 1000', sizes: '(max-width: 989px) 92vw, 420px', loading: 'eager', fetchpriority: 'high', alt: img_alt, class: 'cch__img' }}
+          {%- else -%}
+            <div class="cch__img ph ph--world">{{ collection.title | escape }}</div>
+          {%- endif -%}
+        </div>
+        <div class="cch__caption">
+          {%- if caption != blank -%}<span class="script cch__cap-script">{{ caption | downcase | escape }}</span>{%- endif -%}
+          <span class="cch__cap-made" aria-hidden="true">Made in SG</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Category hero",
+  "tag": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Pulls from collection metafields (custom.hero_eyebrow / hero_headline / hero_caption / free_from) and collection.description + collection.image. The fields below are fallbacks for preview / collections without metafields." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (fallback)" },
+    { "type": "text", "id": "headline", "label": "Headline (fallback)" },
+    { "type": "textarea", "id": "intro", "label": "Intro (fallback for collection.description)" },
+    { "type": "text", "id": "caption", "label": "Polaroid caption (fallback)" },
+    { "type": "textarea", "id": "free_from", "label": "Free-from labels (fallback, one per line)" },
+    { "type": "image_picker", "id": "image", "label": "Hero image (fallback for collection.image)" },
+    { "type": "header", "content": "Postmark" },
+    { "type": "checkbox", "id": "show_postmark", "label": "Show postmark", "default": true },
+    { "type": "text", "id": "postmark_text", "label": "Postmark text", "default": "Aluminium<br>free<br>· SG ·", "info": "Use <br> for line breaks." }
+  ],
+  "presets": [{ "name": "Category hero" }]
+}
+{% endschema %}

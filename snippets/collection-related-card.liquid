@@ -1,0 +1,19 @@
+{%- comment -%} Related category card. Param: col (collection). {%- endcomment -%}
+{%- liquid
+  assign c = col
+  assign cimg = c.image
+  if cimg == blank
+    assign cimg = c.featured_image
+  endif
+-%}
+<a class="crel-card" href="{{ c.url }}">
+  <div class="crel-card__media">
+    {%- if cimg -%}
+      {{ cimg | image_url: width: 760 | image_tag: widths: '380, 560, 760', sizes: '(max-width: 749px) 60px, 30vw', loading: 'lazy', alt: c.title, class: 'crel-card__img' }}
+    {%- else -%}<span class="crel-card__img ph ph--world"></span>{%- endif -%}
+  </div>
+  <div class="crel-card__foot">
+    <span class="h-display crel-card__title">{{ c.title | escape }}</span>
+    <span class="crel-card__arrow" aria-hidden="true">&rarr;</span>
+  </div>
+</a>
