@@ -92,8 +92,9 @@
               {%- comment -%} World (or any list filter) — rows with colour swatch when it's the world filter {%- endcomment -%}
               {%- assign is_world = false -%}
               {%- if pn contains 'world' -%}{%- assign is_world = true -%}{%- endif -%}
+              {%- assign flabel = f.label | replace: ' (linked)', '' | replace: ' (Linked)', '' | strip -%}
               <div class="ccg__fgroup">
-                <span class="ccg__flabel">{{ f.label | escape }}</span>
+                <span class="ccg__flabel">{{ flabel | escape }}</span>
                 <ul class="ccg__flist">
                   {%- for v in f.values -%}
                     {%- liquid
