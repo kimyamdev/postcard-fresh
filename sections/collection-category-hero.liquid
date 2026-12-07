@@ -37,10 +37,13 @@
 
 <section class="cch">
   <div class="cch__inner">
-    {%- if s.show_postmark and postmark != blank -%}
-      <span class="postmark postmark--yellow cch__postmark" aria-hidden="true">{{ postmark }}</span>
-    {%- endif -%}
     <div class="cch__copy">
+      {%- if s.show_slap -%}
+        <span class="cch__slap">
+          {%- if s.slap_tag != blank -%}<span class="cch__slap-tag">{{ s.slap_tag | escape }}</span>{%- endif -%}
+          {{ collection.title | escape }}
+        </span>
+      {%- endif -%}
       {%- if eyebrow != blank -%}
         <p class="eyebrow cch__eyebrow">{{ eyebrow | escape }}{% if count > 0 %} &middot; {{ count }} postcard{{ count | pluralize: '', 's' }}{% endif %}</p>
       {%- endif -%}
@@ -58,6 +61,9 @@
 
     <div class="cch__media">
       <div class="cch__polaroid">
+        {%- if s.show_postmark and postmark != blank -%}
+          <span class="postmark postmark--yellow cch__postmark" aria-hidden="true">{{ postmark }}</span>
+        {%- endif -%}
         <span class="cch__tape" aria-hidden="true"></span>
         <div class="cch__photo">
           {%- if hero_img -%}
@@ -81,6 +87,8 @@
   "tag": "section",
   "settings": [
     { "type": "paragraph", "content": "Pulls from collection metafields (custom.hero_eyebrow / hero_headline / hero_caption / free_from) and collection.description + collection.image. The fields below are fallbacks for preview / collections without metafields." },
+    { "type": "checkbox", "id": "show_slap", "label": "Show category slap", "default": true },
+    { "type": "text", "id": "slap_tag", "label": "Slap tag", "default": "Shop by type" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow (fallback)" },
     { "type": "text", "id": "headline", "label": "Headline (fallback)" },
     { "type": "textarea", "id": "intro", "label": "Intro (fallback for collection.description)" },

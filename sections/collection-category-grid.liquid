@@ -163,15 +163,21 @@
             <a class="btn btn--ghost" href="{{ collection.url }}">Clear filters</a>
           </div>
         {%- else -%}
-          <div class="ccg__grid" style="--cols: {{ cols }};">
+          {%- assign collapsible = false -%}
+          {%- if collection.products_count <= per and collection.products_count > 6 -%}{%- assign collapsible = true -%}{%- endif -%}
+          <div class="ccg__grid{% if collapsible %} ccg__grid--collapsible{% endif %}" style="--cols: {{ cols }};" data-ccg-grid>
             {%- for product in collection.products -%}
-              {%- render 'collection-grid-card', product: product -%}
-              {%- if show_edu and forloop.index == edu_after -%}
-                {%- render 'collection-edu-panel', heading: edu_heading, body: edu_body, link: edu_link, link_label: s.edu_link_label, box1_title: s.edu_box1_title, box1_line: s.edu_box1_line, box2_title: s.edu_box2_title, box2_line: s.edu_box2_line -%}
-              {%- endif -%}
+              {%- assign ord = forloop.index | times: 10 -%}
+              {%- render 'collection-grid-card', product: product, order: ord -%}
             {%- endfor -%}
+            {%- if show_edu -%}
+              {%- render 'collection-edu-panel', heading: edu_heading, body: edu_body, link: edu_link, link_label: s.edu_link_label, box1_title: s.edu_box1_title, box1_line: s.edu_box1_line, box2_title: s.edu_box2_title, box2_line: s.edu_box2_line -%}
+            {%- endif -%}
           </div>
-          <div class="ccg__pagination">{{ paginate | default_pagination }}</div>
+          {%- if collapsible -%}
+            <div class="ccg__more"><button type="button" class="btn btn--ghost" data-ccg-more>Show {{ collection.products_count | minus: 6 }} more</button></div>
+          {%- endif -%}
+          <div class="ccg__pagination{% if collapsible %} ccg__pagination--collapsible{% endif %}">{{ paginate | default_pagination }}</div>
         {%- endif -%}
       </div>
     </div>
@@ -216,6 +222,15 @@
   }
   if (openBtn) openBtn.addEventListener('click', open);
   root.querySelectorAll('[data-ccg-close]').forEach(function (b) { b.addEventListener('click', close); });
+
+  // Mobile "Show N more" — reveal the collapsed cards on the current page.
+  var moreBtn = root.querySelector('[data-ccg-more]');
+  var grid = root.querySelector('[data-ccg-grid]');
+  if (moreBtn && grid) moreBtn.addEventListener('click', function () {
+    grid.classList.add('is-more');
+    var wrap = moreBtn.closest('.ccg__more');
+    if (wrap) wrap.hidden = true;
+  });
 
   // Mobile sort select — navigate to the sorted URL (not part of the filter form).
   var msort = root.querySelector('[data-ccg-msort]');

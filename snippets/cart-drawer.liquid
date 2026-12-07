@@ -8,7 +8,7 @@
 {%- endcomment -%}
 
 <script src="{{ 'postcard-cart.js' | asset_url }}" defer="defer"></script>
-{{ 'postcard-components.css' | asset_url | stylesheet_tag }}
+{%- comment -%} postcard-components.css is loaded once in header.liquid (before section CSS). {%- endcomment -%}
 
 {%- liquid
   assign threshold_cents = 6000
