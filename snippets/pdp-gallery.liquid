@@ -1,19 +1,52 @@
 {%- liquid
   assign world = product.metafields.postcard.world.value
   if world
-    assign world_color_default = world.accent_color.value
+    assign world_name = world.name.value
   endif
-  assign world_color = world_color | default: world_color_default | default: '#E8C36A'
-  assign mf_stamp = product.metafields.pdp.gallery_stamp.value
-  assign stamp_text = mf_stamp | default: stamp_text | default: 'POSTCARD<br>SG'
+  assign world_name = world_name | default: 'postcard'
+  assign refillable = product.metafields.custom.refillable.value | default: false
   assign first_media = product.media.first
   assign first_alt = first_media.alt | default: product.title | escape
+  assign media_total = product.media.size
+  if media_total > 15
+    assign media_total = 15
+  endif
 -%}
+{%- style -%}
+  .pc-pdp-gallery { position: relative; }
+  .pc-pdp-gallery__polaroid { position: relative; width: 100%; max-width: 560px; margin: 0 auto; background: var(--color-bg-card); border: 1px solid var(--color-line); box-shadow: 6px 6px 0 var(--color-ink); transform: rotate(-1.2deg); padding: 22px 22px 0; }
+  .pc-pdp-gallery__tape { position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; margin-left: -60px; transform: rotate(-3deg); background: rgba(255, 178, 51, 0.55); border-left: 1px dashed rgba(33, 32, 32, 0.25); border-right: 1px dashed rgba(33, 32, 32, 0.25); z-index: 2; }
+  .pc-pdp-gallery__photo { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: var(--color-bg-warm); }
+  .pc-pdp-gallery__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pc-pdp-gallery__badge { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: var(--color-yellow); color: var(--color-ink); border: 1px solid var(--color-ink); font-family: var(--font-display); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; }
+  .pc-pdp-gallery__caption { height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; }
+  .pc-pdp-gallery__cap-world { font-family: var(--font-script); font-size: 40px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; }
+  .pc-pdp-gallery__cap-no { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.1em; white-space: nowrap; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+  .pc-pdp-gallery__thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+  .pc-pdp-gallery__thumb { position: relative; flex: 0 0 72px; width: 72px; height: 72px; padding: 4px; background: var(--color-bg-card); border: 1px solid var(--color-line); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease; }
+  .pc-pdp-gallery__thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pc-pdp-gallery__thumb--active { border: 1.5px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-ink); transform: translate(-2px, -2px); }
+  .pc-pdp-gallery__thumb:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .pc-pdp-gallery__thumb-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--color-bg); text-shadow: 0 1px 3px rgba(0,0,0,0.5); pointer-events: none; }
+  .pc-pdp-gallery__rail { display: none; }
+  @media (min-width: 990px) { .pc-pdp-gallery { position: sticky; top: 16px; } }
+  @media (max-width: 749px) {
+    .pc-pdp-gallery__polaroid, .pc-pdp-gallery__thumbs { display: none; }
+    .pc-pdp-gallery__rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; scrollbar-width: none; margin-inline: -20px; padding: 0 20px; }
+    .pc-pdp-gallery__rail::-webkit-scrollbar { display: none; }
+    .pc-pdp-gallery__slide { flex: 0 0 82%; scroll-snap-align: center; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid var(--color-line); background: var(--color-bg-warm); }
+    .pc-pdp-gallery__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pc-pdp-gallery__dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+    .pc-pdp-gallery__dots span { width: 7px; height: 7px; border-radius: 999px; border: 1.5px solid var(--color-ink); }
+    .pc-pdp-gallery__dots span:first-child { background: var(--color-ink); }
+  }
+{%- endstyle -%}
 <div class="pc-pdp-gallery" x-data='{
   currentIndex: 0,
+  total: {{ media_total }},
   media: [
     {%- for m in product.media limit: 15 -%}
-      { src: {{ m | image_url: width: 1200 | json | escape }}, alt: {{ m.alt | default: product.title | json | escape }} }{%- unless forloop.last -%},{%- endunless -%}
+      { src: {{ m | image_url: width: 1200 | json }}, alt: {{ m.alt | default: product.title | json }} }{%- unless forloop.last -%},{%- endunless -%}
     {%- endfor -%}
   ],
   variantMedia: {
@@ -25,41 +58,53 @@
       {%- endif -%}
     {%- endfor -%}
   },
-  syncVariant(id) {
-    var i = this.variantMedia[id];
-    if (i !== undefined && i >= 0 && i < this.media.length) this.currentIndex = i;
-  }
-}'
-@variant-change.window="syncVariant($event.detail.variantId)">
-  <div class="pc-pdp-gallery__layout">
-    <div class="pc-pdp-gallery__thumbs">
+  pad(n) { return String(n).padStart(2, "0"); },
+  syncVariant(id) { var i = this.variantMedia[id]; if (i !== undefined && i >= 0 && i < this.media.length) this.currentIndex = i; }
+}' @variant-change.window="syncVariant($event.detail.variantId)">
+
+  <div class="pc-pdp-gallery__polaroid">
+    <span class="pc-pdp-gallery__tape" aria-hidden="true"></span>
+    <div class="pc-pdp-gallery__photo">
+      {%- if first_media -%}
+        <img class="pc-pdp-gallery__img"
+          :src="media[currentIndex] &amp;&amp; media[currentIndex].src"
+          :alt="media[currentIndex] &amp;&amp; media[currentIndex].alt"
+          src="{{ first_media | image_url: width: 1200 }}" alt="{{ first_alt }}"
+          loading="eager" fetchpriority="high">
+      {%- else -%}
+        <span class="ph ph--world" style="position:absolute;inset:0;">{{ product.title | escape }}</span>
+      {%- endif -%}
+      {%- if refillable -%}<span class="pc-pdp-gallery__badge" aria-hidden="true">Refillable</span>{%- endif -%}
+    </div>
+    <div class="pc-pdp-gallery__caption">
+      <span class="pc-pdp-gallery__cap-world">{{ world_name | downcase | escape }}</span>
+      <span class="pc-pdp-gallery__cap-no" aria-hidden="true">N&ordm;&nbsp;<span x-text="pad(currentIndex + 1)">01</span>&nbsp;/&nbsp;<span x-text="pad(total)">{{ media_total }}</span></span>
+    </div>
+  </div>
+
+  {%- if media_total > 1 -%}
+    <div class="pc-pdp-gallery__thumbs" role="group" aria-label="Product images">
       {%- for m in product.media limit: 15 -%}
         {%- assign media_idx = forloop.index0 -%}
-        <button type="button"
-          class="ph ph--world pc-pdp-gallery__thumb pc-pdp-gallery__thumb--btn"
-          style="--world-color: {{ world_color }};"
+        <button type="button" class="pc-pdp-gallery__thumb"
           @click.prevent="currentIndex = {{ media_idx }}"
           :class="{ 'pc-pdp-gallery__thumb--active': currentIndex === {{ media_idx }} }"
           :aria-current="currentIndex === {{ media_idx }} ? 'true' : 'false'"
           aria-label="View image {{ forloop.index }}">
-          {{ m | image_url: width: 200 | image_tag: alt: '', class: 'pc-pdp-gallery__thumb-img' }}
+          {{ m | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'pc-pdp-gallery__thumb-img' }}
+          {%- if m.media_type == 'video' or m.media_type == 'external_video' -%}<span class="pc-pdp-gallery__thumb-play" aria-hidden="true">&#9654;</span>{%- endif -%}
         </button>
       {%- endfor -%}
     </div>
-    <div class="ph ph--world pc-pdp-gallery__main" style="--world-color: {{ world_color }};">
-      {%- if first_media -%}
-        <img
-          :src="media[currentIndex] && media[currentIndex].src"
-          :alt="media[currentIndex] && media[currentIndex].alt"
-          src="{{ first_media | image_url: width: 1200 }}"
-          alt="{{ first_alt }}"
-          class="pc-pdp-gallery__img">
-      {%- else -%}
-        <span>product &middot; in its world</span>
-      {%- endif -%}
-      <div class="pc-pdp-gallery__pm-overlay" x-show="currentIndex === 0" x-transition.opacity>
-        <span class="postmark pc-pdp-gallery__pm"><div>{{ stamp_text }}</div></span>
-      </div>
-    </div>
+  {%- endif -%}
+
+  {%- comment -%} Mobile swipe carousel (no polaroid). {%- endcomment -%}
+  <div class="pc-pdp-gallery__rail" aria-hidden="true">
+    {%- for m in product.media limit: 15 -%}
+      <div class="pc-pdp-gallery__slide">{{ m | image_url: width: 900 | image_tag: alt: '', loading: 'lazy' }}</div>
+    {%- endfor -%}
   </div>
+  {%- if media_total > 1 -%}
+    <div class="pc-pdp-gallery__dots" aria-hidden="true">{%- for i in (1..media_total) -%}<span></span>{%- endfor -%}</div>
+  {%- endif -%}
 </div>
