@@ -80,8 +80,46 @@
   {%- endif -%}
 
 {%- when 'sizes' -%}
+  {%- liquid
+    # Correlated options: when the real variant count is fewer than the product of
+    # the option value counts, the options aren't a full grid (e.g. only
+    # Bottle·60ml and Refill·100ml exist). Render ONE picker of real variants so
+    # we never show impossible combinations. (Done-when: real variants only.)
+    assign opt_grid = 1
+    for option in product.options_with_values
+      assign opt_grid = opt_grid | times: option.values.size
+    endfor
+    assign correlated = false
+    if product.options_with_values.size > 1 and product.variants.size < opt_grid
+      assign correlated = true
+    endif
+  -%}
   {%- if product.has_only_default_variant -%}
     <input type="hidden" name="id" value="{{ current.id }}" {{ block.shopify_attributes }}>
+  {%- elsif correlated -%}
+    {%- style -%}
+      .pc-pdp-buy__sizes--variants { flex-direction: column; gap: 10px; }
+      .pc-pdp-buy__size-radio--variant { width: 100%; }
+      .pc-pdp-buy__size-radio--variant .pc-pdp-buy__size { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; }
+      .pc-pdp-buy__size-name { font-weight: 600; }
+      .pc-pdp-buy__size-price { font-family: var(--font-display); font-size: 13px; opacity: 0.85; white-space: nowrap; }
+      .pc-pdp-buy__size-radio--variant.is-soldout { opacity: 0.5; }
+      .pc-pdp-buy__size-radio--variant.is-soldout input { cursor: not-allowed; }
+    {%- endstyle -%}
+    <div class="pc-pdp-buy__option" {{ block.shopify_attributes }}>
+      <div class="eyebrow pc-pdp-buy__option-label">{{ block.settings.label | default: 'Choose' }}</div>
+      <div class="pc-pdp-buy__sizes pc-pdp-buy__sizes--variants">
+        {%- for v in product.variants -%}
+          <label class="pc-pdp-buy__size-radio pc-pdp-buy__size-radio--variant{% unless v.available %} is-soldout{% endunless %}">
+            <input type="radio" name="id" value="{{ v.id }}" {% if v == current %}checked{% endif %}{% unless v.available %} disabled{% endunless %} @change="variantId = $event.target.value">
+            <span class="pc-pdp-buy__size">
+              <span class="pc-pdp-buy__size-name">{{ v.title | replace: ' / ', ' · ' }}</span>
+              <span class="pc-pdp-buy__size-price">{{ v.price | money }}{% unless v.available %} · Sold out{% endunless %}</span>
+            </span>
+          </label>
+        {%- endfor -%}
+      </div>
+    </div>
   {%- elsif product.options_with_values.size > 1 -%}
     <input type="hidden" name="id" :value="variantId" value="{{ current.id }}" {{ block.shopify_attributes }}>
     {%- for option in product.options_with_values -%}
