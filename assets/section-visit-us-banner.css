@@ -35,9 +35,8 @@
 .vb__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .vb__tab-name { font-family: var(--font-headline); font-size: 20px; line-height: 1; }
 .vb__tab-tag { font-family: var(--font-display); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; }
-.vb__tab-name--d { display: none; }
-.vb__tab:has(.vb__tab-name--m) .vb__tab-name--d { display: none; }
 .vb__tab-name--m { display: inline; }
+.vb__tab:has(.vb__tab-name--m) .vb__tab-name--d { display: none; }
 
 /* ---- Panels: stacked in one grid cell so the container is as tall as the tallest
    panel (no layout jump when switching tabs) ---- */
