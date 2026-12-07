@@ -46,24 +46,29 @@
       {%- endif -%}
 
       {%- liquid
+        # Theme-editor block first (so edits in the editor win), then collection metafields.
         assign cm = collection.metafields.custom
-        assign promo_title = cm.promo_title
-        assign promo_eyebrow = cm.promo_eyebrow
-        assign promo_text = cm.promo_text
-        assign promo_link = cm.promo_link
+        assign promo_title = ''
+        assign promo_eyebrow = ''
+        assign promo_text = ''
+        assign promo_link = ''
+        for block in section.blocks
+          if block.type == 'promo' and block.settings.title != blank
+            assign promo_title = block.settings.title
+            assign promo_eyebrow = block.settings.eyebrow
+            assign promo_text = block.settings.text
+            assign promo_link = block.settings.link
+          endif
+        endfor
         if promo_title == blank
-          for block in section.blocks
-            if block.type == 'promo' and block.settings.title != blank
-              assign promo_title = block.settings.title
-              assign promo_eyebrow = block.settings.eyebrow
-              assign promo_text = block.settings.text
-              assign promo_link = block.settings.link
-            endif
-          endfor
+          assign promo_title = cm.promo_title
+          assign promo_eyebrow = cm.promo_eyebrow
+          assign promo_text = cm.promo_text
+          assign promo_link = cm.promo_link
         endif
       -%}
       {%- if promo_title != blank -%}
-        <a class="cft__tile cft__tile--promo" role="listitem" href="{{ promo_link | default: '#' }}">
+        <a class="cft__tile cft__tile--promo" role="listitem"{% for block in section.blocks %}{% if block.type == 'promo' %} {{ block.shopify_attributes }}{% endif %}{% endfor %} href="{{ promo_link | default: '#' }}">
           {%- if promo_eyebrow != blank -%}<span class="eyebrow cft__tile-eyebrow">{{ promo_eyebrow | escape }}</span>{%- endif -%}
           <span class="h-display cft__tile-label">{{ promo_title | escape }}</span>
           {%- if promo_text != blank -%}<span class="cft__tile-meta cft__tile-meta--promo">{{ promo_text | escape }}</span>{%- endif -%}
