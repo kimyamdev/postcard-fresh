@@ -152,10 +152,14 @@
           <a class="tlink" href="/collections/{{ world_slug }}-skin">View all &rarr;</a>
         </div>
         <div class="pc-ritual__grid">
-          {% render 'product-card', name: world_name | append: ' Hand & Body Wash', world: world_name, world_color: world_color, price: '$32', badge: 'Refillable', href: '/products/' | append: world_slug | append: '-hand-and-body-wash' %}
-          {% render 'product-card', name: world_name | append: ' Body Oil', world: world_name, world_color: world_color, price: '$38', href: '/products/' | append: world_slug | append: '-body-oil' %}
-          {% render 'product-card', name: world_name | append: ' Hand Cream', world: world_name, world_color: world_color, price: '$24', href: '/products/' | append: world_slug | append: '-hand-cream' %}
-          {% render 'product-card', name: world_name | append: ' Deodorant Spray', world: world_name, world_color: world_color, price: '$26', href: '/products/' | append: world_slug | append: '-deodorant-spray' %}
+          {%- assign pc_n = world_name | append: ' Hand & Body Wash' -%}{%- assign pc_h = '/products/' | append: world_slug | append: '-hand-and-body-wash' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$32', badge: 'Refillable', href: pc_h %}
+          {%- assign pc_n = world_name | append: ' Body Oil' -%}{%- assign pc_h = '/products/' | append: world_slug | append: '-body-oil' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$38', href: pc_h %}
+          {%- assign pc_n = world_name | append: ' Hand Cream' -%}{%- assign pc_h = '/products/' | append: world_slug | append: '-hand-cream' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$24', href: pc_h %}
+          {%- assign pc_n = world_name | append: ' Deodorant Spray' -%}{%- assign pc_h = '/products/' | append: world_slug | append: '-deodorant-spray' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$26', href: pc_h %}
         </div>
       </div>
 
@@ -165,10 +169,14 @@
           <a class="tlink" href="/collections/{{ world_slug }}-room">View all &rarr;</a>
         </div>
         <div class="pc-ritual__grid">
-          {% render 'product-card', name: world_name | append: ' Anywhere Fragrance', world: world_name, world_color: world_color, price: '$42' %}
-          {% render 'product-card', name: world_name | append: ' Reed Diffuser', world: world_name, world_color: world_color, price: '$48' %}
-          {% render 'product-card', name: world_name | append: ' Reed Diffuser Refill', world: world_name, world_color: world_color, price: '$28', badge: 'Refill' %}
-          {% render 'product-card', name: world_name | append: ' Travel Mist', world: world_name, world_color: world_color, price: '$22' %}
+          {%- assign pc_n = world_name | append: ' Anywhere Fragrance' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$42' %}
+          {%- assign pc_n = world_name | append: ' Reed Diffuser' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$48' %}
+          {%- assign pc_n = world_name | append: ' Reed Diffuser Refill' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$28', badge: 'Refill' %}
+          {%- assign pc_n = world_name | append: ' Travel Mist' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$22' %}
         </div>
       </div>
 
@@ -178,10 +186,14 @@
           <a class="tlink" href="/collections/{{ world_slug }}-travel">View all &rarr;</a>
         </div>
         <div class="pc-ritual__grid">
-          {% render 'product-card', name: 'Mini ' | append: world_name | append: ' Anywhere Fragrance', world: world_name, world_color: world_color, price: '$18' %}
-          {% render 'product-card', name: 'Mini ' | append: world_name | append: ' Body Wash', world: world_name, world_color: world_color, price: '$14' %}
-          {% render 'product-card', name: 'Mini ' | append: world_name | append: ' Hand Cream', world: world_name, world_color: world_color, price: '$12' %}
-          {% render 'product-card', name: 'Mini ' | append: world_name | append: ' Deodorant', world: world_name, world_color: world_color, price: '$10' %}
+          {%- assign pc_n = 'Mini ' | append: world_name | append: ' Anywhere Fragrance' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$18' %}
+          {%- assign pc_n = 'Mini ' | append: world_name | append: ' Body Wash' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$14' %}
+          {%- assign pc_n = 'Mini ' | append: world_name | append: ' Hand Cream' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$12' %}
+          {%- assign pc_n = 'Mini ' | append: world_name | append: ' Deodorant' -%}
+          {% render 'product-card', name: pc_n, world: world_name, world_color: world_color, price: '$10' %}
         </div>
       </div>
     </div>
