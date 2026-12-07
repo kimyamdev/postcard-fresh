@@ -16,7 +16,11 @@
     assign intro = s.intro
   endif
 
+  assign hero_mf = m.hero_image
   assign hero_img = collection.image
+  if hero_mf != blank and hero_mf.value != blank
+    assign hero_img = hero_mf.value
+  endif
   if hero_img == blank and s.image != blank
     assign hero_img = s.image
   endif
