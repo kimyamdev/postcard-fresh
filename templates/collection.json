@@ -1,57 +1,54 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
+    "breadcrumb": {
+      "type": "collection-breadcrumb"
+    },
     "hero": {
-      "type": "postcard-collection-hero",
+      "type": "collection-category-hero",
       "settings": {
-        "breadcrumb_prefix": "",
-        "eyebrow": "",
-        "title_override": "",
-        "body": "A thoughtful edit for the father figures who prefer the practical, the understated, and the quietly indulgent. Our Father’s Day Collection brings together everyday self-care essentials made to refresh, reset, and make him feel appreciated — without the fuss.",
-        "body_mobile": "",
-        "image_alt": ""
+        "show_postmark": true,
+        "postmark_text": "Postcard<br>· SG ·"
       }
     },
-    "pleasers": {
-      "type": "postcard-collection-pleasers",
-      "disabled": true,
+    "format_tiles": {
+      "type": "collection-format-tiles",
+      "settings": { "show_section": true }
+    },
+    "top_three": {
+      "type": "collection-top-three",
       "settings": {
-        "eyebrow": "Top [count] in this category",
-        "title": "The crowd-pleasers.",
-        "top_count": 3,
-        "min_threshold": 1
+        "eyebrow": "Most sent",
+        "heading": "Postcards we send most often.",
+        "subheading": "Ranked by what Singapore keeps reordering."
       }
     },
     "grid": {
-      "type": "postcard-collection-grid",
-      "blocks": {},
-      "block_order": [],
+      "type": "collection-category-grid",
       "settings": {
-        "show_filters": true,
-        "show_type_buttons": true,
-        "all_button_label": "All",
-        "show_sort": true,
-        "card_gradient": true,
-        "products_per_page": 36,
-        "max_products": 0,
-        "count_text": "Showing [count] products",
-        "clear_text": "Clear filters",
-        "empty_text": "No postcards match these filters.",
-        "empty_clear_text": "Clear filters →"
+        "columns_desktop": "3",
+        "products_per_page": 24,
+        "show_education_panel": true,
+        "education_after_rows": 2,
+        "edu_link_label": "How it works →"
+      }
+    },
+    "refill_band": {
+      "type": "collection-refill-band",
+      "settings": {
+        "show_refill_band": true,
+        "show_postmark": true,
+        "heading": "Bring it back. We'll top you up.",
+        "text": "Bring any bottle to our flagship at Takashimaya, Orchard. We sterilise it on the spot and refill it in your world. Open daily, 10am – 9:30pm.",
+        "button_label": "How refills work →"
+      }
+    },
+    "related": {
+      "type": "collection-related",
+      "settings": {
+        "eyebrow": "Keep going",
+        "heading": "Looking for the matching ritual?"
       }
     }
   },
-  "order": [
-    "hero",
-    "pleasers",
-    "grid"
-  ]
+  "order": ["breadcrumb", "hero", "format_tiles", "top_three", "grid", "refill_band", "related"]
 }

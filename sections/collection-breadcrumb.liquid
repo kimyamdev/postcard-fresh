@@ -1,0 +1,14 @@
+{%- comment -%} Collection breadcrumb — Home / Shop / {collection}. {%- endcomment -%}
+{{ 'section-collection-breadcrumb.css' | asset_url | stylesheet_tag }}
+<nav class="cc-crumb" aria-label="Breadcrumb">
+  <ol class="cc-crumb__list eyebrow">
+    <li><a href="{{ routes.root_url }}">Home</a></li>
+    <li aria-hidden="true">/</li>
+    <li><a href="{{ routes.all_products_collection_url }}">Shop</a></li>
+    <li aria-hidden="true">/</li>
+    <li aria-current="page">{{ collection.title | escape }}</li>
+  </ol>
+</nav>
+{% schema %}
+{ "name": "Collection breadcrumb", "tag": "section", "settings": [], "presets": [{ "name": "Collection breadcrumb" }] }
+{% endschema %}

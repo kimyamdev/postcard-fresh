@@ -1,0 +1,99 @@
+{%- comment -%}
+  Format tiles — one tile per product type in the collection (built from the native
+  product_type filter so counts are live), with an "All" tile first and an optional
+  yellow promo tile (block). Tiles are links to the filter URL (work without JS).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  if s.show_section == false
+    assign hide = true
+  endif
+  assign type_filter = null
+  for f in collection.filters
+    if f.param_name == 'filter.p.product_type'
+      assign type_filter = f
+    endif
+  endfor
+-%}
+{%- unless hide -%}
+{{ 'section-collection-format-tiles.css' | asset_url | stylesheet_tag }}
+<section class="cft">
+  <div class="cft__inner">
+    <div class="cft__grid" role="list">
+      {%- assign any_type_active = false -%}
+      {%- if type_filter -%}
+        {%- for v in type_filter.active_values -%}{%- assign any_type_active = true -%}{%- endfor -%}
+      {%- endif -%}
+
+      <a class="cft__tile{% unless any_type_active %} is-active{% endunless %}" role="listitem" href="{{ collection.url }}" aria-pressed="{% unless any_type_active %}true{% else %}false{% endunless %}">
+        <span class="eyebrow cft__tile-eyebrow">Everything</span>
+        <span class="h-display cft__tile-label">All {{ collection.products_count }}</span>
+        <span class="cft__tile-meta">{{ collection.products_count }} postcard{{ collection.products_count | pluralize: '', 's' }}</span>
+      </a>
+
+      {%- if type_filter -%}
+        {%- for v in type_filter.values -%}
+          {%- assign short = v.label | remove_first: collection.title | strip -%}
+          {%- assign low = v.label | downcase -%}
+          {%- if short == blank -%}{%- continue -%}{%- endif -%}
+          {%- if low contains 'bundle' or low contains 'pick' or low contains 'mix' or low contains 'kit' or low contains 'gift set' -%}{%- continue -%}{%- endif -%}
+          <a class="cft__tile{% if v.active %} is-active{% endif %}" role="listitem" href="{% if v.active %}{{ v.url_to_remove }}{% else %}{{ v.url_to_add }}{% endif %}" aria-pressed="{{ v.active }}">
+            <span class="eyebrow cft__tile-eyebrow">Format</span>
+            <span class="h-display cft__tile-label">{{ short | escape }}</span>
+            <span class="cft__tile-meta">{{ v.count }} postcard{{ v.count | pluralize: '', 's' }}</span>
+          </a>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- liquid
+        assign cm = collection.metafields.custom
+        assign promo_title = cm.promo_title
+        assign promo_eyebrow = cm.promo_eyebrow
+        assign promo_text = cm.promo_text
+        assign promo_link = cm.promo_link
+        if promo_title == blank
+          for block in section.blocks
+            if block.type == 'promo' and block.settings.title != blank
+              assign promo_title = block.settings.title
+              assign promo_eyebrow = block.settings.eyebrow
+              assign promo_text = block.settings.text
+              assign promo_link = block.settings.link
+            endif
+          endfor
+        endif
+      -%}
+      {%- if promo_title != blank -%}
+        <a class="cft__tile cft__tile--promo" role="listitem" href="{{ promo_link | default: '#' }}">
+          {%- if promo_eyebrow != blank -%}<span class="eyebrow cft__tile-eyebrow">{{ promo_eyebrow | escape }}</span>{%- endif -%}
+          <span class="h-display cft__tile-label">{{ promo_title | escape }}</span>
+          {%- if promo_text != blank -%}<span class="cft__tile-meta cft__tile-meta--promo">{{ promo_text | escape }}</span>{%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Format tiles",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_section", "label": "Show section", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "promo",
+      "name": "Promo tile",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Pick & Mix" },
+        { "type": "text", "id": "title", "label": "Title", "default": "3 minis, $33" },
+        { "type": "text", "id": "text", "label": "Line", "default": "Build a trio of 20ml sprays →" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Format tiles", "blocks": [{ "type": "promo" }] }]
+}
+{% endschema %}

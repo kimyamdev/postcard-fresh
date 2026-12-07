@@ -1,0 +1,63 @@
+{%- comment -%}
+  Related categories — up to 3 collection cards from custom.related_collections,
+  with section-setting fallbacks. Hidden when none are set.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign rels = collection.metafields.custom.related_collections.value
+  assign fallbacks = ''
+  if rels == blank
+    assign list = ''
+    if s.collection_1 != blank
+      assign list = list | append: s.collection_1
+    endif
+    if s.collection_2 != blank
+      assign list = list | append: ',' | append: s.collection_2
+    endif
+    if s.collection_3 != blank
+      assign list = list | append: ',' | append: s.collection_3
+    endif
+  endif
+  assign has = false
+  if rels != blank and rels.size > 0
+    assign has = true
+  elsif s.collection_1 != blank
+    assign has = true
+  endif
+-%}
+{%- if has -%}
+{{ 'section-collection-related.css' | asset_url | stylesheet_tag }}
+<section class="crel">
+  <div class="crel__inner">
+    <header class="crel__header">
+      {%- if s.eyebrow != blank -%}<p class="eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+      {%- if s.heading != blank -%}<h2 class="h-display crel__title">{{ s.heading | escape }}</h2>{%- endif -%}
+    </header>
+    <div class="crel__grid">
+      {%- if rels != blank -%}
+        {%- for c in rels limit: 3 -%}{%- render 'collection-related-card', col: c -%}{%- endfor -%}
+      {%- else -%}
+        {%- if s.collection_1 != blank -%}{%- render 'collection-related-card', col: s.collection_1 -%}{%- endif -%}
+        {%- if s.collection_2 != blank -%}{%- render 'collection-related-card', col: s.collection_2 -%}{%- endif -%}
+        {%- if s.collection_3 != blank -%}{%- render 'collection-related-card', col: s.collection_3 -%}{%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related categories",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Keep going" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Looking for the matching ritual?" },
+    { "type": "paragraph", "content": "Collections come from collection metafield custom.related_collections (max 3). The pickers below are fallbacks." },
+    { "type": "collection", "id": "collection_1", "label": "Collection 1 (fallback)" },
+    { "type": "collection", "id": "collection_2", "label": "Collection 2 (fallback)" },
+    { "type": "collection", "id": "collection_3", "label": "Collection 3 (fallback)" }
+  ],
+  "presets": [{ "name": "Related categories" }]
+}
+{% endschema %}

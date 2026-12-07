@@ -1,0 +1,29 @@
+{%- comment -%} Horizontal "most sent" stamp card. Params: product, rank. {%- endcomment -%}
+{%- liquid
+  assign p = product
+  assign w = p.metafields.postcard.world.value
+  assign wname = ''
+  if w
+    assign wname = w.name
+  else
+    assign wname = p.metafields.custom.world
+  endif
+  assign rankp = rank | prepend: '0' | slice: -2, 2
+  assign img_alt = p.featured_image.alt | default: p.title
+-%}
+<article class="ct3-card">
+  <a class="ct3-card__photo" href="{{ p.url }}" aria-hidden="true" tabindex="-1">
+    {%- if p.featured_image -%}
+      {{ p.featured_image | image_url: width: 264 | image_tag: widths: '132, 264', sizes: '132px', loading: 'lazy', alt: '', class: 'ct3-card__img' }}
+    {%- else -%}<span class="ct3-card__img ph">{{ p.title | escape }}</span>{%- endif -%}
+  </a>
+  <div class="ct3-card__body">
+    <span class="ct3-card__rank" aria-hidden="true">No.&nbsp;{{ rankp }}</span>
+    {%- if wname != blank -%}<span class="script ct3-card__world">{{ wname | downcase | escape }}</span>{%- endif -%}
+    <h3 class="h-typewriter ct3-card__title"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+    <div class="ct3-card__buy">
+      <span class="ct3-card__price">{% if p.price_varies %}From {{ p.price_min | money }}{% else %}{{ p.price | money }}{% endif %}</span>
+      <a class="tlink ct3-card__link" href="{{ p.url }}" aria-label="View {{ p.title | escape }}">{% if p.variants.size > 1 %}Choose size &rarr;{% else %}View &rarr;{% endif %}</a>
+    </div>
+  </div>
+</article>

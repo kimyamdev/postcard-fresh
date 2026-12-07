@@ -1,0 +1,22 @@
+{%- comment -%}
+  Inline education panel (full-width, inside the grid). Params: heading, body, link,
+  link_label, box1_title, box1_line, box2_title, box2_line.
+{%- endcomment -%}
+<div class="ccg-edu stamp-frame">
+  <div class="ccg-edu__copy">
+    <p class="eyebrow">Why it works</p>
+    <h3 class="h-display ccg-edu__title">{{ heading | escape }}</h3>
+    {%- if body != blank -%}<p class="ccg-edu__body">{{ body | escape }}</p>{%- endif -%}
+    {%- if link != blank -%}<a class="tlink" href="{{ link }}">{{ link_label | default: 'Read more →' | escape }}</a>{%- endif -%}
+  </div>
+  {%- if box1_title != blank or box2_title != blank -%}
+    <div class="ccg-edu__boxes">
+      {%- if box1_title != blank -%}
+        <div class="ccg-edu__box"><span class="h-display ccg-edu__box-title">{{ box1_title | escape }}</span>{%- if box1_line != blank -%}<span class="ccg-edu__box-line">{{ box1_line | escape }}</span>{%- endif -%}</div>
+      {%- endif -%}
+      {%- if box2_title != blank -%}
+        <div class="ccg-edu__box"><span class="h-display ccg-edu__box-title">{{ box2_title | escape }}</span>{%- if box2_line != blank -%}<span class="ccg-edu__box-line">{{ box2_line | escape }}</span>{%- endif -%}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>

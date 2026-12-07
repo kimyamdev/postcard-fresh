@@ -1,0 +1,39 @@
+/* Postcard — category hero. Loaded only by sections/collection-category-hero.liquid.
+   Reuses .eyebrow .h-display .script .postmark. */
+.cch { background: var(--color-bg-warm); border-bottom: 1.5px solid var(--color-ink); }
+.cch__inner { position: relative; max-width: 1280px; margin: 0 auto; padding: 72px 32px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 64px; }
+
+.cch__copy { flex: 1 1 460px; display: flex; flex-direction: column; gap: 24px; }
+.cch__eyebrow { margin: 0; }
+.cch__headline { margin: 0; font-size: clamp(56px, 7vw, 92px); line-height: 0.96; }
+.cch__intro { max-width: 540px; font-size: 18px; line-height: 1.6; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+.cch__intro p { margin: 0 0 10px; }
+.cch__freefrom { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.cch__ff { padding: 8px 14px; border: 1.5px solid var(--color-ink); background: var(--color-bg-card); font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* Polaroid (best-sellers build) */
+.cch__media { flex: 1.15 1 480px; display: flex; justify-content: center; }
+.cch__polaroid { position: relative; width: 540px; max-width: 100%; background: var(--color-bg-card); border: 1.5px solid var(--color-ink); box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); transform: rotate(1.5deg); padding: 16px 16px 0; }
+.cch__tape { position: absolute; top: -13px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2; width: 120px; height: 28px; background: rgba(255, 178, 51, 0.55); border-left: 1px dashed rgba(33, 32, 32, 0.25); border-right: 1px dashed rgba(33, 32, 32, 0.25); }
+.cch__photo { position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden; }
+.cch__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+div.cch__img { display: flex; align-items: center; justify-content: center; }
+.cch__caption { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; }
+.cch__cap-script { font-size: 34px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; }
+.cch__cap-made { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+
+.cch__postmark { position: absolute; z-index: 4; top: -28px; right: -8px; width: 104px; height: 104px; font-size: 10px; line-height: 1.25; padding: 10px; }
+
+/* Mobile */
+@media (max-width: 749px) {
+  .cch__inner { padding: 56px 20px 64px; gap: 32px; }
+  .cch__copy { flex: 1 1 100%; gap: 18px; }
+  .cch__headline { font-size: 56px; padding-right: 76px; }
+  .cch__intro { font-size: 16px; }
+  .cch__ff { font-size: 10px; padding: 6px 10px; }
+  .cch__postmark { width: 72px; height: 72px; top: 44px; right: 0; font-size: 8px; padding: 7px; }
+  .cch__media { flex: 1 1 100%; }
+  .cch__polaroid { width: 100%; padding: 12px 12px 0; }
+  .cch__caption { height: 56px; }
+  .cch__cap-script { font-size: 28px; }
+}
