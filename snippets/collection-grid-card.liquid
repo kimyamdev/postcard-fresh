@@ -28,7 +28,7 @@
   endfor
   assign alt = p.featured_image.alt | default: p.title
 -%}
-<article class="ccg-card">
+<article class="ccg-card"{% if order %} style="order: {{ order }};"{% endif %}>
   <a class="ccg-card__media" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
     {%- if p.featured_image -%}
       {{ p.featured_image | image_url: width: 640 | image_tag: widths: '280, 420, 560, 640', sizes: '(max-width: 749px) 46vw, 300px', loading: 'lazy', alt: alt, class: 'ccg-card__img' }}
@@ -36,7 +36,7 @@
     {%- if refill -%}<span class="ccg-card__refill" aria-hidden="true">Refillable</span>{%- endif -%}
   </a>
   <div class="ccg-card__meta" aria-hidden="true">
-    {%- if fam != blank -%}<span class="eyebrow">{{ fam | escape }}</span>{%- endif -%}
+    {%- if fam != blank -%}<span class="eyebrow ccg-card__family">{{ fam | escape }}</span>{%- endif -%}
     {%- if fam != blank and fmt != blank -%}<span class="ccg-card__dot"></span>{%- endif -%}
     {%- if fmt != blank -%}<span class="eyebrow">{{ fmt | escape }}</span>{%- endif -%}
   </div>

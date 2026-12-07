@@ -1,39 +1,57 @@
 /* Postcard — category hero. Loaded only by sections/collection-category-hero.liquid.
-   Reuses .eyebrow .h-display .script .postmark. */
-.cch { background: var(--color-bg-warm); border-bottom: 1.5px solid var(--color-ink); }
-.cch__inner { position: relative; max-width: 1280px; margin: 0 auto; padding: 72px 32px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 64px; }
+   Responsive master: desktop >=1200, narrow 990-1199, tablet 750-989, mobile <750. */
+.cch { --cch-fg2: color-mix(in srgb, var(--color-ink) 72%, transparent); --cch-shadow-md: var(--shadow-stamp-md, 5px 5px 0 var(--color-ink)); background: var(--color-bg-warm); border-bottom: 1.5px solid var(--color-ink); }
+.cch__inner { max-width: 1280px; margin: 0 auto; padding: 72px 32px 88px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 64px; align-items: center; }
 
-.cch__copy { flex: 1 1 460px; display: flex; flex-direction: column; gap: 24px; }
+.cch__copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.cch__slap { align-self: flex-start; max-width: 100%; margin: 0 0 10px; display: inline-flex; align-items: center; gap: 18px; padding: 12px 28px 8px 20px; background: var(--color-yellow); color: var(--color-ink); border: 2px solid var(--color-ink); box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); transform: rotate(-3deg); transform-origin: left center; font-family: var(--font-headline); font-weight: 400; font-size: clamp(40px, calc(32px + 2.8vw), 72px); line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.cch__slap-tag { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; padding-right: 18px; border-right: 1.5px dashed var(--color-ink); font-family: var(--font-display); font-size: 12px; line-height: 1.3; letter-spacing: 0.14em; }
 .cch__eyebrow { margin: 0; }
-.cch__headline { margin: 0; font-size: clamp(56px, 7vw, 92px); line-height: 0.96; }
-.cch__intro { max-width: 540px; font-size: 18px; line-height: 1.6; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+.cch__headline { margin: 0; font-size: clamp(44px, calc(36px + 3vw), 76px); line-height: 0.96; }
+.cch__intro { min-width: 0; max-width: 540px; font-size: 18px; line-height: 1.6; color: var(--cch-fg2); }
 .cch__intro p { margin: 0 0 10px; }
-.cch__freefrom { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.cch__freefrom { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .cch__ff { padding: 8px 14px; border: 1.5px solid var(--color-ink); background: var(--color-bg-card); font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
 
-/* Polaroid (best-sellers build) */
-.cch__media { flex: 1.15 1 480px; display: flex; justify-content: center; }
-.cch__polaroid { position: relative; width: 540px; max-width: 100%; background: var(--color-bg-card); border: 1.5px solid var(--color-ink); box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); transform: rotate(1.5deg); padding: 16px 16px 0; }
-.cch__tape { position: absolute; top: -13px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2; width: 120px; height: 28px; background: rgba(255, 178, 51, 0.55); border-left: 1px dashed rgba(33, 32, 32, 0.25); border-right: 1px dashed rgba(33, 32, 32, 0.25); }
+.cch__media { position: relative; min-width: 0; padding: 16px 24px 0 0; display: flex; justify-content: center; }
+.cch__polaroid { position: relative; width: 100%; max-width: 100%; background: var(--color-bg-card); border: 1px solid var(--color-line); box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); transform: rotate(1.5deg); padding: 16px 16px 0; }
+.cch__tape { position: absolute; top: -13px; left: 50%; width: 120px; height: 26px; margin-left: -60px; background: rgba(255, 178, 51, 0.55); border-left: 1px dashed rgba(33, 32, 32, 0.25); border-right: 1px dashed rgba(33, 32, 32, 0.25); transform: rotate(-3deg); z-index: 2; }
 .cch__photo { position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden; }
 .cch__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 div.cch__img { display: flex; align-items: center; justify-content: center; }
 .cch__caption { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; }
-.cch__cap-script { font-size: 34px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; }
-.cch__cap-made { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
-
+.cch__cap-script { font-size: 34px; line-height: 1; display: inline-block; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; }
+.cch__cap-made { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cch-fg2); }
 .cch__postmark { position: absolute; z-index: 4; top: -28px; right: -8px; width: 104px; height: 104px; font-size: 10px; line-height: 1.25; padding: 10px; }
 
-/* Mobile */
-@media (max-width: 749px) {
-  .cch__inner { padding: 56px 20px 64px; gap: 32px; }
-  .cch__copy { flex: 1 1 100%; gap: 18px; }
-  .cch__headline { font-size: 56px; padding-right: 76px; }
-  .cch__intro { font-size: 16px; }
-  .cch__ff { font-size: 10px; padding: 6px 10px; }
-  .cch__postmark { width: 72px; height: 72px; top: 44px; right: 0; font-size: 8px; padding: 7px; }
-  .cch__media { flex: 1 1 100%; }
-  .cch__polaroid { width: 100%; padding: 12px 12px 0; }
-  .cch__caption { height: 56px; }
+/* Narrow desktop 990–1199 */
+@media (max-width: 1199px) {
+  .cch__inner { gap: 48px; }
+}
+
+/* Tablet 750–989 */
+@media (max-width: 989px) {
+  .cch__inner { padding: 56px 32px 72px; gap: 40px; }
   .cch__cap-script { font-size: 28px; }
+  .cch__postmark { width: 84px; height: 84px; font-size: 9px; top: -22px; right: -4px; }
+}
+
+/* Mobile <750 */
+@media (max-width: 749px) {
+  .cch__inner { padding: 32px 20px 48px; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cch__copy { display: contents; }
+  .cch__slap { order: 1; justify-self: start; gap: 12px; padding: 9px 18px 6px 14px; box-shadow: var(--cch-shadow-md); margin-bottom: 6px; }
+  .cch__slap-tag { font-size: 9px; padding-right: 12px; letter-spacing: 0.12em; }
+  .cch__eyebrow { order: 2; }
+  .cch__headline { order: 3; }
+  .cch__media { order: 4; margin: 20px 0 16px; padding: 12px 8px 0 0; }
+  .cch__intro { order: 5; font-size: 16px; }
+  .cch__freefrom { order: 6; gap: 8px; }
+  .cch__ff { padding: 6px 10px; font-size: 10px; letter-spacing: 0.1em; }
+  .cch__polaroid { padding: 12px 12px 0; box-shadow: var(--cch-shadow-md); }
+  .cch__tape { width: 90px; height: 22px; margin-left: -45px; top: -11px; }
+  .cch__photo { aspect-ratio: 5 / 4; }
+  .cch__caption { height: 56px; padding: 0 4px; }
+  .cch__cap-made { font-size: 10px; }
+  .cch__postmark { width: 72px; height: 72px; font-size: 8px; top: -20px; right: -6px; }
 }

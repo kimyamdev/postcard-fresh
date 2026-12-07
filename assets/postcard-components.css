@@ -3740,6 +3740,11 @@ a.pc-wotm__format:hover { border-color: var(--color-ink); transform: translateY(
   inset: 0;
   pointer-events: none;
   z-index: 2147483640;
+  /* Contain the off-canvas panel (transform: translateX(100%)) so it never adds
+     horizontal page scroll. contain: paint clips it to this box; overflow: clip
+     is the fallback. */
+  contain: layout paint;
+  overflow: clip;
 }
 .pc-cart-drawer.active {
   visibility: visible;
@@ -6085,3 +6090,8 @@ body.pc-refill-modal-open { overflow: hidden; }
 /* Recs cards: drop the redundant "Add →"; for multi-variant, drop the "From $…" row (prices are in the dropdown) */
 .pc-world-recs .pc-product-card__row .tlink { display: none; }
 .pc-world-recs__cell--multi .pc-product-card__row { display: none; }
+
+/* Contain off-canvas elements (cart drawer, header utility) so they never cause
+   horizontal page scroll at any width. overflow-x: clip keeps vertical scroll and
+   position: sticky working (unlike overflow: hidden). */
+html, body { overflow-x: clip; }
