@@ -73,7 +73,7 @@
     "gift_contents": {
       "type": "postcard-pdp-gift-contents",
       "settings": {
-        "savings_line": "4 pieces · $94 retail · save $16",
+        "savings_line": "4 pieces · $94 retail",
         "title": "Inside this gift.",
         "tagline": "All wrapped in our signature postcard kraft, with a printed scent story."
       },

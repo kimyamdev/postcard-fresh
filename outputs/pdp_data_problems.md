@@ -4,6 +4,20 @@ These are **content/data** issues surfaced while building the templates. They li
 product metafields / collections / Admin, not in the theme code, so they're listed here
 for Phil rather than patched in the PR.
 
+## FIXED in this PR (Dec 2026)
+
+- **2 missing world collections** → created URL redirects (matching the hotel-lobby pattern):
+  `/collections/woodland-retreat → /collections/woodland-retreat-collection` and
+  `/collections/wild-flowers → /collections/wild-flowers-collection`. All 6 world links
+  now resolve. (The `{world}-collection` collections already existed; only the base-handle
+  routes were missing.)
+- **Discount wording (Phil's no-discount rule)** removed from the refill banners and gift
+  value line across deo / active / scent / gift templates + the section defaults
+  ("Save 20% per refill", "save $16"). The deo refill also said "stick" on a spray — the
+  headline/body are now neutral ("Bring the empties back.") since the deo template serves
+  both sprays and sticks. NOTE: the subscribe option still shows the subscription % (the
+  selling-plan saving) — that's structural, not promotional; flag if you want it hidden too.
+
 ## Observed directly during build
 
 1. **2 of 6 world collections are missing.** `/collections/hotel-lobby`, `/collections/moon-bloom`,
