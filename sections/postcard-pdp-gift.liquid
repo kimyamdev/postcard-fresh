@@ -96,6 +96,13 @@
       { "type": "text", "id": "label_3", "label": "Label 3", "default": "Cruelty-free" },
       { "type": "text", "id": "label_4", "label": "Label 4", "default": "Vegan" },
       { "type": "checkbox", "id": "always_show_refillable", "label": "Always show refillable", "default": false }
+    ] },
+    { "type": "gift_options", "name": "Gift options", "limit": 1, "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Make it a gift" },
+      { "type": "text", "id": "message_label", "label": "Message label", "default": "Add a gift message (optional)" },
+      { "type": "text", "id": "message_placeholder", "label": "Message placeholder", "default": "Happy birthday — enjoy a little ritual on me." },
+      { "type": "number", "id": "max_length", "label": "Max message length", "default": 200 },
+      { "type": "text", "id": "direct_label", "label": "Send-direct checkbox label", "default": "Send it straight to them — no prices on the packing slip" }
     ] }
   ],
   "presets": [{
@@ -103,6 +110,7 @@
     "blocks": [
       { "type": "ribbon" }, { "type": "title" }, { "type": "description" }, { "type": "rating" },
       { "type": "sizes" }, { "type": "purchase_options" }, { "type": "qty_and_cta" },
+      { "type": "gift_options" },
       { "type": "refill_link" }, { "type": "stock_indicator" }, { "type": "trust_circles" }
     ]
   }]

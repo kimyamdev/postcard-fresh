@@ -534,4 +534,37 @@
     </details>
   {%- endif -%}
 
+{%- when 'gift_options' -%}
+  {%- liquid
+    assign gift_heading = block.settings.heading | default: 'Make it a gift'
+    assign msg_label = block.settings.message_label | default: 'Add a gift message (optional)'
+    assign msg_ph = block.settings.message_placeholder | default: 'Happy birthday — enjoy a little ritual on me.'
+    assign msg_max = block.settings.max_length | default: 200
+    assign direct_label = block.settings.direct_label | default: 'Send it straight to them — no prices on the packing slip'
+  -%}
+  {%- style -%}
+    .pc-pdp-gift { border: 1.5px solid var(--color-ink); background: var(--color-bg-card); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .pc-pdp-gift__title { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0; }
+    .pc-pdp-gift__field { display: flex; flex-direction: column; gap: 6px; }
+    .pc-pdp-gift__label { font-size: 13px; opacity: 0.8; }
+    .pc-pdp-gift__textarea { width: 100%; min-height: 76px; resize: vertical; border: 1.5px solid var(--color-line); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); font-size: 14px; padding: 10px 12px; }
+    .pc-pdp-gift__count { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.06em; opacity: 0.6; align-self: flex-end; }
+    .pc-pdp-gift__check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+    .pc-pdp-gift__check input { margin-top: 2px; flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--color-ink); }
+  {%- endstyle -%}
+  <div class="pc-pdp-buy__option pc-pdp-gift" x-data="{ gm: '' }" {{ block.shopify_attributes }}>
+    <p class="pc-pdp-gift__title">{{ gift_heading }}</p>
+    <div class="pc-pdp-gift__field">
+      <label class="pc-pdp-gift__label" for="pcGiftMsg">{{ msg_label }}</label>
+      <textarea id="pcGiftMsg" class="pc-pdp-gift__textarea" maxlength="{{ msg_max }}" x-model="gm" placeholder="{{ msg_ph | escape }}"></textarea>
+      {%- comment -%} nameless textarea above; the hidden input below only submits when non-empty {%- endcomment -%}
+      <input type="hidden" name="properties[Gift message]" :value="gm" :disabled="gm.trim() === ''">
+      <span class="pc-pdp-gift__count" x-text="gm.length + ' / {{ msg_max }}'">0 / {{ msg_max }}</span>
+    </div>
+    <label class="pc-pdp-gift__check">
+      <input type="checkbox" name="properties[_gift]" value="yes">
+      <span>{{ direct_label }}</span>
+    </label>
+  </div>
+
 {%- endcase -%}
