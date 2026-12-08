@@ -102,7 +102,14 @@
   {%- comment -%} Mobile swipe carousel (no polaroid). {%- endcomment -%}
   <div class="pc-pdp-gallery__rail" aria-hidden="true">
     {%- for m in product.media limit: 15 -%}
-      <div class="pc-pdp-gallery__slide">{{ m | image_url: width: 900 | image_tag: alt: '', loading: 'lazy' }}</div>
+      {%- comment -%} First slide is the mobile LCP candidate — load it eagerly. {%- endcomment -%}
+      <div class="pc-pdp-gallery__slide">
+        {%- if forloop.first -%}
+          {{ m | image_url: width: 900 | image_tag: alt: '', loading: 'eager', fetchpriority: 'high', width: m.width, height: m.height }}
+        {%- else -%}
+          {{ m | image_url: width: 900 | image_tag: alt: '', loading: 'lazy' }}
+        {%- endif -%}
+      </div>
     {%- endfor -%}
   </div>
   {%- if media_total > 1 -%}
