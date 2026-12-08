@@ -25,6 +25,7 @@ canvas-travel-pouch,Cosmetic Pouch,,,default (no change) — out of family scope
 diffuser-oil-refill,Diffuser Oil,,,default (no change) — out of family scope
 ceramic-aromatherapy-diffuser,Electric Diffuser,,,default (no change) — out of family scope
 sleep-in-diffuser-oil,Essential Oil,,,default (no change) — out of family scope
+hand-sanitizer-woodland-retreat,Hand Sanitizer,,,default (no change) — out of family scope
 fer-a-cheval-marseille-floor-cleaner,Home Cleaning,,,default (no change) — out of family scope
 liquid-black-soap,Home Cleaning,,,default (no change) — out of family scope
 marseille-olive-oil-stain-remover-stick,Home Cleaning,,,default (no change) — out of family scope
@@ -138,23 +139,23 @@ facial-oil-clear-skies,Facial Oil,,active,
 facial-oil-secluded-lagoon,Facial Oil,,active,
 facial-oil-secret-oasis,Facial Oil,,active,
 moments-for-me-kit,Facial Oil,,active,
-clear-skies-facial-powder-wash,Facial Powder Wash,,active,review: Facial Powder Wash
-sunlit-terrace-facial-powder-wash,Facial Powder Wash,,active,review: Facial Powder Wash
+clear-skies-facial-powder-wash,Facial Powder Wash,,active,
+sunlit-terrace-facial-powder-wash,Facial Powder Wash,,active,
 facial-serum-bakuchiol-bay,Facial Serum,,active,
 facial-serum-hyaluronic-heaven,Facial Serum,,active,
 organic-mineral-face-sun-spray-spf50,Sun Care,,active,
 fer-a-cheval-dishwashing-soap,Bar Soap,,bar,
-aleppo-soap,Body Soap,,bar,REVIEW — ambiguous type
-aleppo-soap-2-organic-10-nigella-oil-150g,Body Soap,,bar,REVIEW — ambiguous type
-aleppo-soap-20,Body Soap,,bar,REVIEW — ambiguous type
-aleppo-soap-40-laurel-organic-recipe-150g,Body Soap,,bar,REVIEW — ambiguous type
-aleppo-soap-75-organic,Body Soap,,bar,REVIEW — ambiguous type
-aleppo-soap-90-organic-150g,Body Soap,,bar,REVIEW — ambiguous type
-fer-a-cheval-scented-liquid-soap,Body Soap,,bar,REVIEW — ambiguous type
-marseille-soap-slice,Body Soap,,bar,REVIEW — ambiguous type
-organic-aleppo-liquid-soap-with-25-laurel-oil,Body Soap,,bar,REVIEW — ambiguous type
-scented-marseille-soaps,Body Soap,,bar,REVIEW — ambiguous type
-scented-soap-candies,Body Soap,,bar,REVIEW — ambiguous type
+aleppo-soap,Body Soap,,bar,"grey-area, approved -> family"
+aleppo-soap-2-organic-10-nigella-oil-150g,Body Soap,,bar,"grey-area, approved -> family"
+aleppo-soap-20,Body Soap,,bar,"grey-area, approved -> family"
+aleppo-soap-40-laurel-organic-recipe-150g,Body Soap,,bar,"grey-area, approved -> family"
+aleppo-soap-75-organic,Body Soap,,bar,"grey-area, approved -> family"
+aleppo-soap-90-organic-150g,Body Soap,,bar,"grey-area, approved -> family"
+fer-a-cheval-scented-liquid-soap,Body Soap,,bar,"grey-area, approved -> family"
+marseille-soap-slice,Body Soap,,bar,"grey-area, approved -> family"
+organic-aleppo-liquid-soap-with-25-laurel-oil,Body Soap,,bar,"grey-area, approved -> family"
+scented-marseille-soaps,Body Soap,,bar,"grey-area, approved -> family"
+scented-soap-candies,Body Soap,,bar,"grey-area, approved -> family"
 clear-skies-conditioner-bar-mini,Conditioner Bar,,bar,
 clear-skies-conditioner-bar-normal,Conditioner Bar,,bar,
 coconut-beach-conditioner-bar-mini,Conditioner Bar,,bar,
@@ -195,8 +196,8 @@ wild-flowers-shampoo-bar-mini,Shampoo Bar,,bar,
 wild-flowers-solid-shampoo-bar,Shampoo Bar,,bar,
 woodland-retreat-shampoo-bar-mini,Shampoo Bar,,bar,
 woodland-retreat-shampoo-bar-normal,Shampoo Bar,,bar,
-fer-a-cheval-marseille-savonette,Soap,,bar,REVIEW — ambiguous type
-marseille-soap-cube-for-sensitive-skin,Soap,,bar,REVIEW — ambiguous type
+fer-a-cheval-marseille-savonette,Soap,,bar,"grey-area, approved -> family"
+marseille-soap-cube-for-sensitive-skin,Soap,,bar,"grey-area, approved -> family"
 bath-house-mini-deodorant-spray,Deodorant,,deo,
 coconut-beach-mini-deodorant-spray,Deodorant,,deo,
 icy-peaks-mini-cooling-deodorant-spray,Deodorant,,deo,
@@ -223,12 +224,12 @@ postcard-deodorant-starter-coconut-beach,Deodorant Stick,,deo,
 postcard-deodorant-starter-wild-flowers,Deodorant Stick,,deo,
 woodland-retreat-deodorant-stick,Deodorant Stick,,deo,
 woodland-retreat-mini-deodorant-stick,Deodorant Stick,,deo,
-refillable-stick-forever-yours,Refillable Stick,,deo,review: Refillable Stick
-mini-funnel-trio,(none),,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-hand-cream-fragrance-duo,(none),,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-nail-polish-set,(none),,gift,handle mini-*/pick-and-mix -> gift (per decision)
-pick-and-mix-travel-minis,Bath & Travel Accessories,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-skincare-trio,Bundle,,gift,handle mini-*/pick-and-mix -> gift (per decision)
+refillable-stick-forever-yours,Refillable Stick,,deo,
+mini-funnel-trio,(none),,gift,handle mini-*/pick-and-mix -> gift
+mini-hand-cream-fragrance-duo,(none),,gift,handle mini-*/pick-and-mix -> gift
+mini-nail-polish-set,(none),,gift,handle mini-*/pick-and-mix -> gift
+pick-and-mix-travel-minis,Bath & Travel Accessories,,gift,handle mini-*/pick-and-mix -> gift
+mini-skincare-trio,Bundle,,gift,handle mini-*/pick-and-mix -> gift
 christmas-gift-bag-large,Gift Bag,,gift,
 christmas-gift-bag-small,Gift Bag,,gift,
 postcard-ribbon-gift-bag,Gift Bag,,gift,
@@ -247,20 +248,20 @@ destination-woodland-retreat-travel-gift-box,Gift Set,,gift,
 natural-dishwashing-gift-bag,Gift Set,,gift,
 postcard-gift-bag,Gift Set,,gift,
 postcard-gift-card-1,Gift Set,,gift,
-mini-deodorant-spray-discovery,Mini Deodorant,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-deodorant-stick-discovery,Mini Deodorant,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-clear-skies-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-cobblestone-path-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-dual-coat,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-greenhouse-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-lavender-farm-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-life-on-mars-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-palermo-summer-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-paper-emporium-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-pink-beach-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-sand-dunes-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-velvet-lounge-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
-mini-witching-hour-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift (per decision)
+mini-deodorant-spray-discovery,Mini Deodorant,,gift,handle mini-*/pick-and-mix -> gift
+mini-deodorant-stick-discovery,Mini Deodorant,,gift,handle mini-*/pick-and-mix -> gift
+mini-clear-skies-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-cobblestone-path-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-dual-coat,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-greenhouse-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-lavender-farm-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-life-on-mars-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-palermo-summer-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-paper-emporium-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-pink-beach-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-sand-dunes-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-velvet-lounge-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
+mini-witching-hour-nail-polish,Nail Polish,,gift,handle mini-*/pick-and-mix -> gift
 anywhere-fragrance-hotel-lobby,Anywhere Fragrance,,scent,
 anywhere-fragrance-moon-bloom,Anywhere Fragrance,,scent,
 anywhere-fragrance-smoked-roses,Anywhere Fragrance,,scent,
@@ -275,34 +276,34 @@ suns-down,Anywhere Fragrance,,scent,
 threads-of-nonya-anywhere-fragrance,Anywhere Fragrance,,scent,
 wild-flowers-anywhere-fragrance,Anywhere Fragrance,,scent,
 woodland-retreat-anywhere-fragrance,Anywhere Fragrance,,scent,
-body-balm-refill-coconut-beach,Body Balm,,scent,REVIEW — ambiguous type
-body-balm-refill-laurel-garden,Body Balm,,scent,REVIEW — ambiguous type
-body-balm-refill-sunlit-terrace,Body Balm,,scent,REVIEW — ambiguous type
-bath-house-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-coconut-beach-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-hotel-lobby-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-moon-bloom-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-wild-flowers-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-woodland-retreat-dry-touch-body-oil-spray,Body Oil,,scent,REVIEW — ambiguous type
-facial-mist-rose-valley,Facial Mist,,scent,review: Facial Mist
-hair-oil-clear-skies,Hair Oil,,scent,REVIEW — ambiguous type
-hair-oil-curl-cove,Hair Oil,,scent,REVIEW — ambiguous type
-hair-oil-hidden-garden,Hair Oil,,scent,REVIEW — ambiguous type
-the-rooted-ritual-set,Hair Oil,,scent,REVIEW — ambiguous type
-bath-house-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-coconut-beach-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-heytea-x-postcard-guava-tea-garden-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-hideaway-tea-lounge-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-mineral-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-moon-bloom-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-scented-hand-cream-by-fer-a-cheval-30ml,Hand Cream,,scent,REVIEW — ambiguous type
-wild-flowers-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-woodland-retreat-hand-cream,Hand Cream,,scent,REVIEW — ambiguous type
-lip-balm-stick-coconut-beach,Lip Balm Stick,,scent,REVIEW — ambiguous type
-lip-balm-stick-laurel-garden,Lip Balm Stick,,scent,REVIEW — ambiguous type
-lip-balm-stick-strawberry-farm,Lip Balm Stick,,scent,REVIEW — ambiguous type
-lip-balm-stick-watermelon-capital,Lip Balm Stick,,scent,REVIEW — ambiguous type
-paw-balm-stick-grooming-room,Paw Balm Stick,,scent,REVIEW — ambiguous type
+body-balm-refill-coconut-beach,Body Balm,,scent,"grey-area, approved -> family"
+body-balm-refill-laurel-garden,Body Balm,,scent,"grey-area, approved -> family"
+body-balm-refill-sunlit-terrace,Body Balm,,scent,"grey-area, approved -> family"
+bath-house-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+coconut-beach-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+hotel-lobby-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+moon-bloom-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+wild-flowers-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+woodland-retreat-dry-touch-body-oil-spray,Body Oil,,scent,"grey-area, approved -> family"
+facial-mist-rose-valley,Facial Mist,,scent,
+hair-oil-clear-skies,Hair Oil,,scent,"grey-area, approved -> family"
+hair-oil-curl-cove,Hair Oil,,scent,"grey-area, approved -> family"
+hair-oil-hidden-garden,Hair Oil,,scent,"grey-area, approved -> family"
+the-rooted-ritual-set,Hair Oil,,scent,"grey-area, approved -> family"
+bath-house-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+coconut-beach-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+heytea-x-postcard-guava-tea-garden-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+hideaway-tea-lounge-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+mineral-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+moon-bloom-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+scented-hand-cream-by-fer-a-cheval-30ml,Hand Cream,,scent,"grey-area, approved -> family"
+wild-flowers-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+woodland-retreat-hand-cream,Hand Cream,,scent,"grey-area, approved -> family"
+lip-balm-stick-coconut-beach,Lip Balm Stick,,scent,"grey-area, approved -> family"
+lip-balm-stick-laurel-garden,Lip Balm Stick,,scent,"grey-area, approved -> family"
+lip-balm-stick-strawberry-farm,Lip Balm Stick,,scent,"grey-area, approved -> family"
+lip-balm-stick-watermelon-capital,Lip Balm Stick,,scent,"grey-area, approved -> family"
+paw-balm-stick-grooming-room,Paw Balm Stick,,scent,"grey-area, approved -> family"
 dry-shampoo-rooftop-disco,Dry Shampoo,,shampoo,
 custom-conditioner,Liquid Conditioner,,shampoo,
 custom-shampoo,Liquid Shampoo,,shampoo,
@@ -324,8 +325,7 @@ moon-bloom-mini-shampoo,Mini Shampoo,,shampoo,
 wild-flowers-mini-shampoo-copy,Mini Shampoo,,shampoo,
 woodland-retreat-mini-shampoo,Mini Shampoo,,shampoo,
 grooming-room-liquid-pet-shampoo,Pet Liquid Shampoo,,shampoo,
-grooming-room-pet-powder-wash,Pet Powder Wash,,shampoo,review: Pet Powder Wash
-hand-sanitizer-woodland-retreat,Hand Sanitizer,,wash,REVIEW — ambiguous type
+grooming-room-pet-powder-wash,Pet Powder Wash,,shampoo,
 citrus-circus-head-to-toe-powder-wash,Head to Toe Powder Wash,,wash,
 coffee-spot-head-to-toe-powder-wash,Head to Toe Powder Wash,,wash,
 java-jungle-head-to-toe-powder-wash,Head to Toe Powder Wash,,wash,
