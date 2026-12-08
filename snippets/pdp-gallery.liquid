@@ -70,6 +70,7 @@
           :src="media[currentIndex] &amp;&amp; media[currentIndex].src"
           :alt="media[currentIndex] &amp;&amp; media[currentIndex].alt"
           src="{{ first_media | image_url: width: 1200 }}" alt="{{ first_alt }}"
+          width="{{ first_media.width | default: 1200 }}" height="{{ first_media.height | default: 1200 }}"
           loading="eager" fetchpriority="high">
       {%- else -%}
         <span class="ph ph--world" style="position:absolute;inset:0;">{{ product.title | escape }}</span>

@@ -11,18 +11,57 @@
   if refillable
     assign stamp_family = stamp_family | append: ' &middot; Refillable'
   endif
+
+  # The feeling / "the story" set (richer PDP verse). Fall back to the single quote.
+  assign f_label = product.metafields.custom.feeling_label
+  assign f_title = product.metafields.custom.feeling_title
+  assign f_body = product.metafields.custom.feeling_body
+  assign f_verse = product.metafields.custom.feeling_verse
+  assign f_closer = product.metafields.custom.feeling_closer
+  assign has_feeling = false
+  if f_title != blank or f_body != blank or f_verse != blank
+    assign has_feeling = true
+  endif
+
   assign mf_quote = product.metafields.pdp.verse_quote.value
   assign quote = mf_quote | default: section.settings.quote
+
+  assign vb_stamp_name = world_name | default: 'Postcard'
 -%}
-<section class="pc-vb">
-  <div class="container pc-vb__inner">
-    <div class="pc-vb__stamp">
-      {%- assign vb_stamp_name = world_name | default: 'Postcard' -%}
-      {% render 'stamp', name: vb_stamp_name, family: stamp_family, color: world_color, size: 'sm' %}
-    </div>
-    <p class="h-typewriter pc-vb__quote">&ldquo;{{ quote }}&rdquo;</p>
-  </div>
-</section>
+{%- if has_feeling or quote != blank -%}
+  {%- style -%}
+    .pc-vb__inner--feeling { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .pc-vb__copy { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .pc-vb__title { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.02; }
+    .pc-vb__body { color: color-mix(in srgb, var(--color-ink) 80%, transparent); max-width: 48ch; }
+    .pc-vb__body p { margin: 0 0 10px; }
+    .pc-vb__closer { margin: 0; font-family: var(--font-script); font-size: 30px; transform: rotate(-2deg); transform-origin: left center; }
+    .pc-vb__card { position: relative; background: var(--color-bg-card); border: 1.5px solid var(--color-ink); box-shadow: var(--shadow-stamp-lg, 6px 6px 0 var(--color-ink)); transform: rotate(1.5deg); padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+    .pc-vb__verse { margin: 0; font-size: 22px; line-height: 1.4; }
+    @media (max-width: 749px) { .pc-vb__inner--feeling { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+  {%- endstyle -%}
+  <section class="pc-vb">
+    {%- if has_feeling -%}
+      <div class="container pc-vb__inner pc-vb__inner--feeling">
+        <div class="pc-vb__copy">
+          {%- if f_label != blank -%}<p class="eyebrow">{{ f_label }}</p>{%- endif -%}
+          {%- if f_title != blank -%}<h2 class="h-display pc-vb__title">{{ f_title }}</h2>{%- endif -%}
+          {%- if f_body != blank -%}<div class="pc-vb__body rte">{{ f_body | metafield_tag }}</div>{%- endif -%}
+          {%- if f_closer != blank -%}<p class="pc-vb__closer">{{ f_closer }}</p>{%- endif -%}
+        </div>
+        <div class="pc-vb__card">
+          <div class="pc-vb__stamp">{% render 'stamp', name: vb_stamp_name, family: stamp_family, color: world_color, size: 'sm' %}</div>
+          {%- if f_verse != blank -%}<p class="h-typewriter pc-vb__verse">{{ f_verse | newline_to_br }}</p>{%- endif -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="container pc-vb__inner">
+        <div class="pc-vb__stamp">{% render 'stamp', name: vb_stamp_name, family: stamp_family, color: world_color, size: 'sm' %}</div>
+        <p class="h-typewriter pc-vb__quote">&ldquo;{{ quote }}&rdquo;</p>
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}
 
 {% schema %}
 {

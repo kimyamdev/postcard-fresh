@@ -133,7 +133,7 @@
     assign cur_coins = current.price | divided_by: 100 | floor
   -%}
   {%- style -%}
-    .pc-pdp-buy__price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; }
+    .pc-pdp-buy__price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 4px; }
     .pc-pdp-buy__price { font-family: var(--font-body); font-weight: 600; font-size: 30px; line-height: 1; }
     .pc-pdp-buy__coins { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
   {%- endstyle -%}
