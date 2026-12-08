@@ -132,20 +132,59 @@
       assign correlated = true
     endif
     assign cur_coins = current.price | divided_by: 100 | floor
+    # Per-unit price (Family B). unitPrice isn't set in Admin, so parse the size (40ml, 100g)
+    # from the variant title — guarded on a leading digit so words like "Regular" are ignored.
+    assign cur_unit_str = ''
+    if block.settings.show_unit_price
+      assign vol = 0
+      assign u_unit = ''
+      assign toks = current.title | split: ' '
+      for t in toks
+        assign tl = t | downcase
+        assign fc = tl | slice: 0
+        if '0123456789' contains fc
+          if tl contains 'ml'
+            assign vol = tl | remove: 'ml' | times: 1.0
+            assign u_unit = 'ml'
+          elsif tl contains 'g'
+            assign vol = tl | remove: 'g' | times: 1.0
+            assign u_unit = 'g'
+          endif
+        endif
+      endfor
+      if vol > 0
+        assign per = current.price | times: 1.0 | divided_by: vol | round
+        assign cur_unit_str = per | money | append: '/' | append: u_unit
+      endif
+    endif
   -%}
   {%- style -%}
     .pc-pdp-buy__price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 4px; }
     .pc-pdp-buy__price { font-family: var(--font-body); font-weight: 600; font-size: 30px; line-height: 1; }
     .pc-pdp-buy__coins { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+    .pc-pdp-buy__unit { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; color: color-mix(in srgb, var(--color-ink) 60%, transparent); }
   {%- endstyle -%}
   <div class="pc-pdp-buy__price-row">
     <span class="pc-pdp-buy__price" x-text="prices[variantId]">{{ current.price | money }}</span>
+    {%- if block.settings.show_unit_price -%}
+      <span class="pc-pdp-buy__unit" x-text="(window.PCUnit &amp;&amp; window.PCUnit[variantId]) || ''">{{ cur_unit_str }}</span>
+    {%- endif -%}
     <span class="pc-pdp-buy__coins" x-text="'Earn ' + ((window.PCCoins &amp;&amp; window.PCCoins[variantId]) || {{ cur_coins }}) + ' Postcard Coins'">Earn {{ cur_coins }} Postcard Coins</span>
   </div>
   <script>
     window.PCCoins = window.PCCoins || {};
     {%- for v in product.variants -%}window.PCCoins["{{ v.id }}"] = {{ v.price | divided_by: 100 | floor }};{%- endfor -%}
   </script>
+  {%- if block.settings.show_unit_price -%}
+  <script>
+    window.PCUnit = window.PCUnit || {};
+    {%- for v in product.variants -%}
+      {%- assign vol = 0 -%}{%- assign u_unit = '' -%}{%- assign toks = v.title | split: ' ' -%}
+      {%- for t in toks -%}{%- assign tl = t | downcase -%}{%- assign fc = tl | slice: 0 -%}{%- if '0123456789' contains fc -%}{%- if tl contains 'ml' -%}{%- assign vol = tl | remove: 'ml' | times: 1.0 -%}{%- assign u_unit = 'ml' -%}{%- elsif tl contains 'g' -%}{%- assign vol = tl | remove: 'g' | times: 1.0 -%}{%- assign u_unit = 'g' -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+      {%- if vol > 0 -%}{%- assign per = v.price | times: 1.0 | divided_by: vol | round -%}window.PCUnit["{{ v.id }}"] = "{{ per | money }}/{{ u_unit }}";{%- endif -%}
+    {%- endfor -%}
+  </script>
+  {%- endif -%}
   {%- if product.has_only_default_variant -%}
     <input type="hidden" name="id" value="{{ current.id }}" {{ block.shopify_attributes }}>
   {%- elsif correlated -%}

@@ -1,7 +1,8 @@
 {%- comment -%}
-  Dynamic PDP breadcrumb: Home / {zone} / {type} / {world} / product.
-  Each middle crumb is skipped when its collection doesn't exist.
-  Param: product.
+  Dynamic PDP breadcrumb: Home / {extra} / {zone} / {type} / {world} / product.
+  Each dynamic crumb is skipped when its collection doesn't exist.
+  Params: product. Optional: extra_label (a fixed crumb after Home, e.g. "Gifts"),
+  extra_url (link target for it; renders as plain text when omitted/blank).
 {%- endcomment -%}
 {%- liquid
   assign world = product.metafields.postcard.world.value
@@ -19,6 +20,7 @@
 <nav class="pc-breadcrumb" aria-label="Breadcrumb">
   <div class="container pc-breadcrumb__inner">
     <a href="{{ routes.root_url }}">Home</a>
+    {%- if extra_label != blank -%} / {% if extra_url != blank %}<a href="{{ extra_url }}">{{ extra_label }}</a>{% else %}<span>{{ extra_label }}</span>{% endif %}{%- endif -%}
     {%- if zone_handle != blank and zone_col != empty -%} / <a href="{{ zone_col.url }}">{{ zone_col.title }}</a>{%- endif -%}
     {%- if type_col != empty -%} / <a href="{{ type_col.url }}">{{ type_col.title }}</a>{%- endif -%}
     {%- comment -%} World routes are redirect/metaobject URLs (not Liquid collection objects), so link by name unconditionally. {%- endcomment -%}
