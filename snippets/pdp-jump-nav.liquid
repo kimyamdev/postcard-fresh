@@ -1,0 +1,82 @@
+{%- comment -%}
+  Mobile in-page jump nav. Sticks to the top once scrolled past the buy box, auto-detects
+  which content sections are present (by class), smooth-scrolls to them, and highlights the
+  current section (scrollspy). Mobile only (<=749px). Coexists with the bottom sticky bar.
+{%- endcomment -%}
+{%- style -%}
+  .pc-pdp-jump { display: none; }
+  @media (max-width: 749px) {
+    html:has(.pc-pdp-jump.pc-pdp-jump--in) { scroll-padding-top: 54px; }
+    .pc-pdp-jump { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: var(--color-bg); border-bottom: 1.5px solid var(--color-ink); transform: translateY(-100%); transition: transform 0.25s ease; }
+    .pc-pdp-jump--in { transform: translateY(0); }
+    .pc-pdp-jump__track { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 16px; -webkit-overflow-scrolling: touch; }
+    .pc-pdp-jump__track::-webkit-scrollbar { display: none; }
+    .pc-pdp-jump__btn { flex: 0 0 auto; font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding: 7px 13px; border: 1.5px solid var(--color-ink); background: transparent; color: var(--color-ink); white-space: nowrap; cursor: pointer; border-radius: 999px; }
+    .pc-pdp-jump__btn--active { background: var(--color-ink); color: var(--color-bg); }
+  }
+{%- endstyle -%}
+<nav class="pc-pdp-jump" id="pcJumpNav" aria-label="Jump to section" hidden>
+  <div class="pc-pdp-jump__track" role="list"></div>
+</nav>
+<script>
+(function () {
+  function init() {
+    var nav = document.getElementById('pcJumpNav');
+    if (!nav) return;
+    var track = nav.querySelector('.pc-pdp-jump__track');
+    var ITEMS = [
+      { label: 'Overview',    sel: '.pc-vb' },
+      { label: 'Details',     sel: '.pc-ps, .pc-wd' },
+      { label: 'Ingredients', sel: '.pc-ag, .pc-cs, .pc-hi' },
+      { label: 'How to use',  sel: '.pc-hu' },
+      { label: 'Reviews',     sel: '.pc-stamped-inner' },
+      { label: 'FAQ',         sel: '.pc-pdp-faq__list, [class*="pc-pdp-faq"]' }
+    ];
+    function firstVisible(sel) {
+      var els = document.querySelectorAll(sel);
+      for (var i = 0; i < els.length; i++) { if (els[i].offsetHeight > 0) return els[i]; }
+      return null;
+    }
+    var resolved = [], seen = {};
+    ITEMS.forEach(function (it) {
+      var el = firstVisible(it.sel);
+      if (el) { var k = el.className + el.id; if (!seen[k]) { seen[k] = 1; resolved.push({ label: it.label, el: el }); } }
+    });
+    resolved.sort(function (a, b) { return (a.el.getBoundingClientRect().top + window.scrollY) - (b.el.getBoundingClientRect().top + window.scrollY); });
+    if (resolved.length < 2) return;
+    nav.hidden = false;
+    var btns = [];
+    resolved.forEach(function (r) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'pc-pdp-jump__btn'; btn.textContent = r.label; btn.setAttribute('role', 'listitem');
+      btn.addEventListener('click', function () {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (r.el.scrollIntoView) r.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        else window.scrollTo(0, r.el.getBoundingClientRect().top + window.scrollY - (nav.offsetHeight + 8));
+      });
+      track.appendChild(btn); btns.push(btn);
+    });
+    var cta = document.querySelector('.pc-pdp-buy__qty-row') || document.querySelector('.pc-pdp-buy__cta');
+    var foot = document.querySelector('.pc-footer') || document.querySelector('footer');
+    var ticking = false;
+    function spy() {
+      ticking = false;
+      // Show the nav once the buy-box CTA has scrolled off; hide it again at the footer.
+      var ctaPassed = cta ? cta.getBoundingClientRect().bottom < 0 : false;
+      var footVisible = foot ? foot.getBoundingClientRect().top < window.innerHeight : false;
+      nav.classList.toggle('pc-pdp-jump--in', ctaPassed && !footVisible);
+      var line = nav.getBoundingClientRect().bottom + 48;
+      var active = 0;
+      for (var i = 0; i < resolved.length; i++) { if (resolved[i].el.getBoundingClientRect().top <= line) active = i; }
+      btns.forEach(function (b, i) { b.classList.toggle('pc-pdp-jump__btn--active', i === active); });
+      // Keep the active chip centered by scrolling the TRACK horizontally only — never the page.
+      var tb = btns[active];
+      if (tb) track.scrollLeft = tb.offsetLeft - (track.clientWidth - tb.clientWidth) / 2;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+    spy();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
