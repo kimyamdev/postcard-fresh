@@ -1,0 +1,93 @@
+{%- comment -%}
+  Mobile sticky Add-to-bag bar. Slides in once the main buy-box CTA scrolls out of
+  view; hides again at the footer or when the CTA returns. Its button clicks the
+  real buy-box CTA so it shares the exact same add-to-cart path (postcard-cart.js).
+  Params: product, world_name (optional), current (optional), cta_text (optional).
+{%- endcomment -%}
+{%- liquid
+  assign current = current | default: product.selected_or_first_available_variant
+  assign world = product.metafields.postcard.world.value
+  assign world_name = world_name | default: world.name.value | default: product.type
+  assign stamp_img = world.world_stamp.value
+  assign cta_text = cta_text | default: 'Add to bag'
+-%}
+{%- style -%}
+  .pc-pdp-sticky { display: none; }
+  @media (max-width: 749px) {
+    .pc-pdp-sticky {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: var(--color-bg-card); border-top: 1.5px solid var(--color-ink);
+      box-shadow: 0 -3px 0 rgba(33, 32, 32, 0.06);
+      padding-bottom: env(safe-area-inset-bottom);
+      transform: translateY(115%); transition: transform 0.28s ease; will-change: transform;
+    }
+    .pc-pdp-sticky--in { transform: translateY(0); }
+    .pc-pdp-sticky__inner { display: flex; align-items: center; gap: 12px; padding: 9px 16px; }
+    .pc-pdp-sticky__stamp { width: 32px; height: 40px; object-fit: contain; flex: 0 0 auto; }
+    .pc-pdp-sticky__meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
+    .pc-pdp-sticky__world { font-family: var(--font-display); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc-pdp-sticky__price { font-family: var(--font-body); font-weight: 600; font-size: 17px; }
+    .pc-pdp-sticky__cta { margin-left: auto; flex: 0 0 auto; padding-top: 11px; padding-bottom: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pc-pdp-sticky { transition: none; } }
+  /* Lift app launchers (Smile Points, Shopify Inbox chat) above the bar while it's open */
+  @media (max-width: 749px) {
+    html.pc-sticky-open .smile-launcher-frame-container,
+    html.pc-sticky-open shopify-chat,
+    html.pc-sticky-open #shopify-chat,
+    html.pc-sticky-open .gorgias-chat-container { transform: translateY(-66px) !important; transition: transform 0.28s ease; }
+  }
+{%- endstyle -%}
+<div class="pc-pdp-sticky" id="pcStickyBar" aria-hidden="true">
+  <div class="pc-pdp-sticky__inner">
+    {%- if stamp_img -%}
+      <img class="pc-pdp-sticky__stamp" src="{{ stamp_img | image_url: width: 80 }}" alt="" width="32" height="40" loading="lazy">
+    {%- endif -%}
+    <span class="pc-pdp-sticky__meta">
+      <span class="pc-pdp-sticky__world">{{ world_name | escape }}</span>
+      <span class="pc-pdp-sticky__price" id="pcStickyPrice">{{ current.price | money }}</span>
+    </span>
+    <button type="button" class="btn pc-pdp-sticky__cta" id="pcStickyAdd" aria-label="{{ cta_text | escape }}">{{ cta_text }}</button>
+  </div>
+</div>
+<script>
+(function () {
+  function init() {
+  var bar = document.getElementById('pcStickyBar');
+  if (!bar) return;
+  var priceEl = document.getElementById('pcStickyPrice');
+  var addBtn = document.getElementById('pcStickyAdd');
+  var prices = { {%- for v in product.variants -%}"{{ v.id }}": "{{ v.price | money }}"{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} };
+
+  window.addEventListener('variant-change', function (e) {
+    var id = e.detail && e.detail.variantId;
+    if (id && prices[id] && priceEl) priceEl.textContent = prices[id];
+  });
+
+  addBtn.addEventListener('click', function () {
+    var real = document.querySelector('.pc-pdp-buy__form .pc-pdp-buy__cta, .pc-pdp-buy__form button[type=submit]');
+    if (real && !real.disabled) real.click();
+  });
+
+  var cta = document.querySelector('.pc-pdp-buy__qty-row') || document.querySelector('.pc-pdp-buy__cta');
+  var foot = document.querySelector('.pc-footer') || document.querySelector('footer');
+  if (!cta) return;
+  var ticking = false;
+  function evaluate() {
+    ticking = false;
+    var ctaPassed = cta.getBoundingClientRect().bottom < 0;
+    var footVisible = foot ? foot.getBoundingClientRect().top < window.innerHeight : false;
+    var show = ctaPassed && !footVisible;
+    bar.classList.toggle('pc-pdp-sticky--in', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    document.documentElement.classList.toggle('pc-sticky-open', show);
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(evaluate); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  evaluate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
