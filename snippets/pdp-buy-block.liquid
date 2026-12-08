@@ -32,8 +32,8 @@
   {%- if world_obj and world_name != blank -%}
     {%- style -%}
       .pc-pdp-buy__lockup { display: flex; align-items: center; gap: 12px; }
-      .pc-pdp-buy__lockup-stamp { flex: 0 0 40px; width: 40px; height: 50px; box-shadow: var(--shadow-stamp); border: 1px solid var(--color-ink); overflow: hidden; display: block; background: var(--color-bg-card); }
-      .pc-pdp-buy__lockup-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .pc-pdp-buy__lockup-stamp { flex: 0 0 auto; display: block; line-height: 0; }
+      .pc-pdp-buy__lockup-img { width: 44px; height: auto; display: block; }
       .pc-pdp-buy__lockup-eyebrow { text-decoration: none; color: inherit; }
       .pc-pdp-buy__lockup-eyebrow:hover { text-decoration: underline; text-underline-offset: 2px; }
     {%- endstyle -%}
