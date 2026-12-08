@@ -15,14 +15,14 @@
   assign world_handle = world_name | handleize
   assign zone_col = collections[zone_handle]
   assign type_col = collections[type_handle]
-  assign world_col = collections[world_handle]
 -%}
 <nav class="pc-breadcrumb" aria-label="Breadcrumb">
   <div class="container pc-breadcrumb__inner">
     <a href="{{ routes.root_url }}">Home</a>
     {%- if zone_handle != blank and zone_col != empty -%} / <a href="{{ zone_col.url }}">{{ zone_col.title }}</a>{%- endif -%}
     {%- if type_col != empty -%} / <a href="{{ type_col.url }}">{{ type_col.title }}</a>{%- endif -%}
-    {%- if world_handle != blank and world_col != empty -%} / <a href="{{ world_col.url }}">{{ world_col.title }}</a>{%- endif -%}
+    {%- comment -%} World routes are redirect/metaobject URLs (not Liquid collection objects), so link by name unconditionally. {%- endcomment -%}
+    {%- if world_handle != blank -%} / <a href="{{ routes.collections_url }}/{{ world_handle }}">{{ world_name }}</a>{%- endif -%}
     / <span class="pc-breadcrumb__current" aria-current="page">{{ product.title }}</span>
   </div>
 </nav>

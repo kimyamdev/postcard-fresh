@@ -43,6 +43,7 @@
       {%- else -%}
         <span class="pc-pdp-buy__chip" style="background: {{ world_color }};"></span>
       {%- endif -%}
+      {%- comment -%} World "collections" are redirect/metaobject routes, not Liquid collection objects, so link unconditionally (missing worlds are a data fix, see outputs/pdp_data_problems.md). {%- endcomment -%}
       <a class="eyebrow pc-pdp-buy__lockup-eyebrow" href="{{ routes.collections_url }}/{{ world_handle }}">{{ world_name }} &middot; {{ subline }} &rarr;</a>
     </div>
   {%- endif -%}
