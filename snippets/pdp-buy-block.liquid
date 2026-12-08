@@ -154,7 +154,7 @@
       .pc-pdp-buy__size-radio--variant { width: 100%; }
       .pc-pdp-buy__size-radio--variant .pc-pdp-buy__size { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; }
       .pc-pdp-buy__size-name { font-weight: 600; }
-      .pc-pdp-buy__size-price { font-family: var(--font-display); font-size: 13px; opacity: 0.85; white-space: nowrap; }
+      .pc-pdp-buy__size-price { font-family: var(--font-display); font-size: 13px; color: inherit; white-space: nowrap; }
       .pc-pdp-buy__size-radio--variant.is-soldout { opacity: 0.5; }
       .pc-pdp-buy__size-radio--variant.is-soldout input { cursor: not-allowed; }
     {%- endstyle -%}
@@ -369,7 +369,7 @@
   <div class="pc-pdp-buy__qty-row" {{ block.shopify_attributes }}>
     <div class="pc-pdp-buy__qty">
       <button type="button" class="pc-pdp-buy__qty-btn" @click="if(qty>1)qty--">&minus;</button>
-      <input type="number" name="quantity" min="1" :value="qty" x-model="qty" class="pc-pdp-buy__qty-input">
+      <input type="number" name="quantity" min="1" :value="qty" x-model="qty" class="pc-pdp-buy__qty-input" aria-label="Quantity">
       <button type="button" class="pc-pdp-buy__qty-btn" @click="qty++">+</button>
     </div>
     <button type="submit" class="btn pc-pdp-buy__cta"{% unless current.available %} disabled{% endunless %}>
