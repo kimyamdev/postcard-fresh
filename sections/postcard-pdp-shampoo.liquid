@@ -19,11 +19,7 @@
 
 <div class="{{ world_theme_class }}" style="--world-color: {{ world_color }};">
 
-  <div class="pc-breadcrumb">
-    <div class="container pc-breadcrumb__inner">
-      Home / Hair / Shampoo / <span class="pc-breadcrumb__current">{{ product.title }}</span>
-    </div>
-  </div>
+  {%- render 'pdp-breadcrumb', product: product -%}
 
   <section class="pc-pdp-main">
     <div class="container pc-pdp-main__inner">
@@ -46,7 +42,7 @@
         </form>
       </aside>
     </div>
-  
+  </section>
 
   {%- render 'pdp-sticky-bar', product: product, world_name: world_name, current: current -%}
 
