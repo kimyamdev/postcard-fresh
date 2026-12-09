@@ -276,6 +276,16 @@
     }
   },
   "sections": {
+    "popup_location_banner": {
+      "no": "No.",
+      "of": "of",
+      "where": "Where",
+      "when": "When",
+      "shelves": "On the shelves",
+      "gallery": "Pop-up photos",
+      "show_photo": "Show photo {{ n }}, {{ label }}",
+      "play": "Play the pop-up video"
+    },
     "announcements": {
       "previous_announcement": "Previous announcement",
       "next_announcement": "Next announcement",
