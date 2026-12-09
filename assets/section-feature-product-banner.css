@@ -1,0 +1,84 @@
+/* Postcard — Feature product banner. Loaded only by sections/feature-product-banner.liquid.
+   Reuses .eyebrow .script .h-display .btn .tlink .postmark from the design system. */
+.fpb { color: var(--color-ink); padding: 88px 96px; }
+.fpb--warm { background: var(--color-bg-warm); }
+.fpb--cream { background: var(--color-bg); }
+.fpb__inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.12fr; gap: 80px; align-items: center; }
+.fpb__content { display: flex; flex-direction: column; gap: 14px; max-width: 620px; }
+
+/* Media stack */
+.fpb__media { position: relative; height: 600px; display: flex; align-items: center; justify-content: center; }
+.fpb__photo { position: relative; z-index: 2; width: 400px; background: var(--color-bg-card); border: 1.5px solid var(--color-ink); box-shadow: 6px 6px 0 var(--color-ink); transform: rotate(-2deg); padding: 14px 14px 0; }
+.fpb__photo-well { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.fpb__photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fpb__photo-cap { height: 44px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.fpb__postmark { position: absolute; z-index: 4; top: 44px; left: calc(50% + 96px); flex-direction: column; width: 132px; height: 132px; padding: 0; transform: rotate(9deg); }
+.fpb__pm-ring { position: absolute; inset: 9px; border: 1.5px dashed var(--color-ink); border-radius: 999px; }
+.fpb__pm-label { position: relative; font-family: var(--font-display); font-size: 10px; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; max-width: 86px; }
+.fpb__pm-year { position: relative; font-family: var(--font-headline); font-size: 36px; line-height: 1; margin-top: 2px; }
+
+.fpb__polaroid { position: absolute; z-index: 3; bottom: 60px; left: calc(50% + 44px); width: 168px; background: var(--color-bg-card); border: 1.5px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); transform: rotate(5deg); padding: 8px 8px 0; }
+.fpb__polaroid-img { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.fpb__polaroid-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fpb__polaroid-cap { display: flex; align-items: center; height: 34px; font-size: 20px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; padding-left: 2px; }
+
+/* Content */
+.fpb__script { margin: 0; color: var(--color-ink); font-family: 'Notera 2 Thin', var(--font-script); font-weight: 100; font-size: 52px; line-height: 1; transform: rotate(-3deg); transform-origin: left center; }
+.fpb__heading { margin: 0; font-size: 76px; line-height: 0.98; }
+.fpb__text { margin: 0; font-size: 18px; line-height: 1.55; color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
+
+/* Picker */
+.fpb__picker { border-top: 1.5px dashed var(--color-ink); border-bottom: 1.5px dashed var(--color-ink); padding: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+.fpb__pick-eyebrow { margin: 0; }
+.fpb__tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.fpb__tile { position: relative; display: flex; flex-direction: column; padding: 0; cursor: pointer; background: var(--color-bg-card); border: 2px solid var(--color-line); }
+.fpb__tile-img { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+.fpb__tile-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.fpb__tile-strip { display: block; height: 6px; }
+.fpb__tile[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-yellow); box-shadow: 4px 4px 0 var(--color-ink); }
+.fpb__tile:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.fpb__tile.is-soldout { opacity: 0.4; cursor: default; }
+.fpb__tile.is-soldout .fpb__tile-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--color-ink) calc(50% - 1px), var(--color-ink) calc(50% + 1px), transparent calc(50% + 1px)); }
+.fpb__pick-label { margin: 0; font-family: var(--font-display); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Buy row */
+.fpb__buy { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.fpb__price { font-family: var(--font-body); font-weight: 600; font-size: 22px; }
+.fpb__form { margin: 0; }
+.fpb__add.is-added { background: var(--color-ink); color: var(--color-bg); }
+.fpb__add[disabled] { background: color-mix(in srgb, var(--color-ink) 22%, var(--color-bg)); box-shadow: none; cursor: not-allowed; }
+.fpb__add:focus-visible, .fpb__link:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+
+/* Mobile / tablet */
+@media (max-width: 989px) {
+  .fpb { padding: 64px 20px 72px; }
+  .fpb__inner { display: flex; flex-direction: column; gap: 14px; }
+  .fpb__content { display: contents; }
+  .fpb__o-eyebrow { order: 1; }
+  .fpb__o-script { order: 2; }
+  .fpb__o-heading { order: 3; }
+  .fpb__o-media { order: 4; }
+  .fpb__o-text { order: 5; }
+  .fpb__o-picker { order: 6; }
+  .fpb__o-buy { order: 7; }
+
+  .fpb__media { height: 500px; margin: 8px 0; }
+  .fpb__photo { width: 300px; box-shadow: 4px 4px 0 var(--color-ink); }
+  .fpb__postmark { width: 92px; height: 92px; top: 30px; left: calc(50% + 66px); }
+  .fpb__pm-label { font-size: 8px; max-width: 62px; }
+  .fpb__pm-year { font-size: 26px; }
+  .fpb__polaroid { width: 120px; bottom: 44px; left: calc(50% + 20px); }
+  .fpb__polaroid-cap { font-size: 16px; height: 28px; }
+
+  .fpb__script { font-size: 38px; }
+  .fpb__heading { font-size: 52px; }
+  .fpb__text { font-size: 16px; }
+  .fpb__tiles { gap: 8px; }
+  .fpb__buy { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .fpb__add { width: 100%; justify-content: center; min-height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fpb__tile { transition: none; }
+}
