@@ -41,15 +41,7 @@
 
 <div class="{{ world_theme_class }} pc-pdp-default-wrap" style="--world-color: {{ world_color }};">
 
-  <div class="pc-breadcrumb">
-    <div class="container pc-breadcrumb__inner">
-      <a href="{{ routes.root_url }}">Home</a>
-      {%- if collection_breadcrumb != blank -%}
-        / <a href="{{ collection_breadcrumb_url }}">{{ collection_breadcrumb }}</a>
-      {%- endif -%}
-      / <span class="pc-breadcrumb__current">{{ product.title }}</span>
-    </div>
-  </div>
+  {%- render 'pdp-breadcrumb', product: product -%}
 
   <section class="pc-pdp-main">
     <div class="container pc-pdp-main__inner">
@@ -111,6 +103,10 @@
       </aside>
     </div>
   </section>
+
+  {%- render 'pdp-jump-nav', product: product -%}
+
+  {%- render 'pdp-sticky-bar', product: product, world_name: world_name, current: current -%}
 
 </div>
 

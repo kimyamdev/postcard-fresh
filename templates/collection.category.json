@@ -1,7 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "breadcrumb": {
-      "type": "collection-breadcrumb"
+      "type": "collection-breadcrumb",
+      "settings": {}
     },
     "hero": {
       "type": "collection-category-hero",
@@ -12,7 +22,23 @@
     },
     "format_tiles": {
       "type": "collection-format-tiles",
-      "settings": { "show_section": true }
+      "settings": {
+        "show_section": true
+      },
+      "blocks": {
+        "promo": {
+          "type": "promo",
+          "settings": {
+            "eyebrow": "Pick & Mix · Save $3",
+            "title": "3 minis, $33",
+            "text": "Build a trio of 20ml sprays →",
+            "link": "/pages/pick-mix-travel-deo-spray"
+          }
+        }
+      },
+      "block_order": [
+        "promo"
+      ]
     },
     "top_three": {
       "type": "collection-top-three",
@@ -50,5 +76,13 @@
       }
     }
   },
-  "order": ["breadcrumb", "hero", "format_tiles", "top_three", "grid", "refill_band", "related"]
+  "order": [
+    "breadcrumb",
+    "hero",
+    "format_tiles",
+    "top_three",
+    "grid",
+    "refill_band",
+    "related"
+  ]
 }

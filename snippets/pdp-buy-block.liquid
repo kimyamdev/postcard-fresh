@@ -21,13 +21,30 @@
 {%- case block.type -%}
 
 {%- when 'ribbon' -%}
-  {%- assign world_linked = product.metafields.postcard.world.value | default: product.metafields.custom.world.value -%}
-  {%- if world_linked and world_name != blank -%}
-    {%- assign mf_ribbon = product.metafields.pdp.ribbon_subline.value -%}
-    {%- assign subline = block.settings.subline_override | default: mf_ribbon | default: ribbon_subline -%}
-    <div class="pc-pdp-buy__ribbon" {{ block.shopify_attributes }}>
-      <span class="pc-pdp-buy__chip" style="background: {{ world_color }};"></span>
-      <span class="eyebrow">{{ world_name }} &middot; {{ subline }}</span>
+  {%- liquid
+    assign world_obj = product.metafields.postcard.world.value | default: product.metafields.custom.world.value
+    assign mf_ribbon = product.metafields.pdp.ribbon_subline.value
+    # Subline = product type per the canvas (world lockup eyebrow), falling back to the ribbon setting.
+    assign subline = block.settings.subline_override | default: mf_ribbon | default: product.type | default: ribbon_subline
+    assign stamp_img = world_obj.world_stamp.value
+    assign world_handle = world_name | handleize
+  -%}
+  {%- if world_obj and world_name != blank -%}
+    {%- style -%}
+      .pc-pdp-buy__lockup { display: flex; align-items: center; gap: 12px; }
+      .pc-pdp-buy__lockup-stamp { flex: 0 0 auto; display: block; line-height: 0; }
+      .pc-pdp-buy__lockup-img { width: 44px; height: auto; display: block; }
+      .pc-pdp-buy__lockup-eyebrow { text-decoration: none; color: inherit; }
+      .pc-pdp-buy__lockup-eyebrow:hover { text-decoration: underline; text-underline-offset: 2px; }
+    {%- endstyle -%}
+    <div class="pc-pdp-buy__lockup" {{ block.shopify_attributes }}>
+      {%- if stamp_img -%}
+        <span class="pc-pdp-buy__lockup-stamp">{{ stamp_img | image_url: width: 100 | image_tag: widths: '40, 80, 100', sizes: '40px', loading: 'eager', alt: world_name, class: 'pc-pdp-buy__lockup-img' }}</span>
+      {%- else -%}
+        <span class="pc-pdp-buy__chip" style="background: {{ world_color }};"></span>
+      {%- endif -%}
+      {%- comment -%} World "collections" are redirect/metaobject routes, not Liquid collection objects, so link unconditionally (missing worlds are a data fix, see outputs/pdp_data_problems.md). {%- endcomment -%}
+      <a class="eyebrow pc-pdp-buy__lockup-eyebrow" href="{{ routes.collections_url }}/{{ world_handle }}">{{ world_name }} &middot; {{ subline }} &rarr;</a>
     </div>
   {%- endif -%}
 
@@ -35,8 +52,29 @@
   <h1 class="h-typewriter pc-pdp-buy__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
 
 {%- when 'description' -%}
-  {%- if product.description != blank -%}
-    <div class="pc-pdp-buy__sub rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+  {%- liquid
+    # Short hook only (the long story moves to the verse band). Source order:
+    # my_fields.product_short_description → first sentence of the ambience text →
+    # first 30 words of the description.
+    assign hook = product.metafields.my_fields.product_short_description
+    if hook == blank
+      assign amb = product.metafields.custom.video_product_ambience_text
+      if amb != blank
+        assign hook = amb | strip_html | split: '. ' | first
+        unless hook contains '.'
+          assign hook = hook | append: '.'
+        endunless
+      endif
+    endif
+    if hook == blank
+      assign hook = product.description | strip_html | truncatewords: 30
+    endif
+  -%}
+  {%- if hook != blank -%}
+    {%- style -%}
+      .pc-pdp-buy__hook { margin: 0; font-size: 16px; line-height: 1.55; color: color-mix(in srgb, var(--color-ink) 82%, transparent); max-width: 44ch; }
+    {%- endstyle -%}
+    <p class="pc-pdp-buy__hook" {{ block.shopify_attributes }}>{{ hook }}</p>
   {%- endif -%}
 
 {%- when 'rating' -%}
@@ -80,8 +118,99 @@
   {%- endif -%}
 
 {%- when 'sizes' -%}
+  {%- liquid
+    # Correlated options: when the real variant count is fewer than the product of
+    # the option value counts, the options aren't a full grid (e.g. only
+    # Bottle·60ml and Refill·100ml exist). Render ONE picker of real variants so
+    # we never show impossible combinations. (Done-when: real variants only.)
+    assign opt_grid = 1
+    for option in product.options_with_values
+      assign opt_grid = opt_grid | times: option.values.size
+    endfor
+    assign correlated = false
+    if product.options_with_values.size > 1 and product.variants.size < opt_grid
+      assign correlated = true
+    endif
+    assign cur_coins = current.price | divided_by: 100 | floor
+    # Per-unit price (Family B). unitPrice isn't set in Admin, so parse the size (40ml, 100g)
+    # from the variant title — guarded on a leading digit so words like "Regular" are ignored.
+    assign cur_unit_str = ''
+    if block.settings.show_unit_price
+      assign vol = 0
+      assign u_unit = ''
+      assign toks = current.title | split: ' '
+      for t in toks
+        assign tl = t | downcase
+        assign fc = tl | slice: 0
+        if '0123456789' contains fc
+          if tl contains 'ml'
+            assign vol = tl | remove: 'ml' | times: 1.0
+            assign u_unit = 'ml'
+          elsif tl contains 'g'
+            assign vol = tl | remove: 'g' | times: 1.0
+            assign u_unit = 'g'
+          endif
+        endif
+      endfor
+      if vol > 0
+        assign per = current.price | times: 1.0 | divided_by: vol | round
+        assign cur_unit_str = per | money | append: '/' | append: u_unit
+      endif
+    endif
+  -%}
+  {%- style -%}
+    .pc-pdp-buy__price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 4px; }
+    .pc-pdp-buy__price { font-family: var(--font-body); font-weight: 600; font-size: 30px; line-height: 1; }
+    .pc-pdp-buy__coins { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+    .pc-pdp-buy__unit { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; color: color-mix(in srgb, var(--color-ink) 60%, transparent); }
+  {%- endstyle -%}
+  <div class="pc-pdp-buy__price-row">
+    <span class="pc-pdp-buy__price" x-text="prices[variantId]">{{ current.price | money }}</span>
+    {%- if block.settings.show_unit_price -%}
+      <span class="pc-pdp-buy__unit" x-text="(window.PCUnit &amp;&amp; window.PCUnit[variantId]) || ''">{{ cur_unit_str }}</span>
+    {%- endif -%}
+    <span class="pc-pdp-buy__coins" x-text="'Earn ' + ((window.PCCoins &amp;&amp; window.PCCoins[variantId]) || {{ cur_coins }}) + ' Postcard Coins'">Earn {{ cur_coins }} Postcard Coins</span>
+  </div>
+  <script>
+    window.PCCoins = window.PCCoins || {};
+    {%- for v in product.variants -%}window.PCCoins["{{ v.id }}"] = {{ v.price | divided_by: 100 | floor }};{%- endfor -%}
+  </script>
+  {%- if block.settings.show_unit_price -%}
+  <script>
+    window.PCUnit = window.PCUnit || {};
+    {%- for v in product.variants -%}
+      {%- assign vol = 0 -%}{%- assign u_unit = '' -%}{%- assign toks = v.title | split: ' ' -%}
+      {%- for t in toks -%}{%- assign tl = t | downcase -%}{%- assign fc = tl | slice: 0 -%}{%- if '0123456789' contains fc -%}{%- if tl contains 'ml' -%}{%- assign vol = tl | remove: 'ml' | times: 1.0 -%}{%- assign u_unit = 'ml' -%}{%- elsif tl contains 'g' -%}{%- assign vol = tl | remove: 'g' | times: 1.0 -%}{%- assign u_unit = 'g' -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+      {%- if vol > 0 -%}{%- assign per = v.price | times: 1.0 | divided_by: vol | round -%}window.PCUnit["{{ v.id }}"] = "{{ per | money }}/{{ u_unit }}";{%- endif -%}
+    {%- endfor -%}
+  </script>
+  {%- endif -%}
   {%- if product.has_only_default_variant -%}
     <input type="hidden" name="id" value="{{ current.id }}" {{ block.shopify_attributes }}>
+  {%- elsif correlated -%}
+    {%- style -%}
+      .pc-pdp-buy__sizes--variants { flex-direction: column; gap: 10px; }
+      .pc-pdp-buy__size-radio--variant { width: 100%; }
+      .pc-pdp-buy__size-radio--variant .pc-pdp-buy__size { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; }
+      .pc-pdp-buy__size-name { font-weight: 600; }
+      .pc-pdp-buy__size-price { font-family: var(--font-display); font-size: 13px; color: inherit; white-space: nowrap; }
+      .pc-pdp-buy__size-radio--variant.is-soldout { opacity: 0.5; }
+      .pc-pdp-buy__size-radio--variant.is-soldout input { cursor: not-allowed; }
+    {%- endstyle -%}
+    <div class="pc-pdp-buy__option" {{ block.shopify_attributes }}>
+      <div class="eyebrow pc-pdp-buy__option-label">{{ block.settings.label | default: 'Choose' }}</div>
+      <div class="pc-pdp-buy__sizes pc-pdp-buy__sizes--variants">
+        {%- for v in product.variants -%}
+          <label class="pc-pdp-buy__size-radio pc-pdp-buy__size-radio--variant{% unless v.available %} is-soldout{% endunless %}">
+            <input type="radio" name="id" value="{{ v.id }}" {% if v == current %}checked{% endif %}{% unless v.available %} disabled{% endunless %} @change="variantId = $event.target.value">
+            <span class="pc-pdp-buy__size">
+              <span class="pc-pdp-buy__size-name">{{ v.title | replace: ' / ', ' · ' }}</span>
+              <span class="pc-pdp-buy__size-price">{{ v.price | money }}{% unless v.available %} · Sold out{% endunless %}</span>
+            </span>
+          </label>
+        {%- endfor -%}
+      </div>
+    </div>
   {%- elsif product.options_with_values.size > 1 -%}
     <input type="hidden" name="id" :value="variantId" value="{{ current.id }}" {{ block.shopify_attributes }}>
     {%- for option in product.options_with_values -%}
@@ -279,7 +408,7 @@
   <div class="pc-pdp-buy__qty-row" {{ block.shopify_attributes }}>
     <div class="pc-pdp-buy__qty">
       <button type="button" class="pc-pdp-buy__qty-btn" @click="if(qty>1)qty--">&minus;</button>
-      <input type="number" name="quantity" min="1" :value="qty" x-model="qty" class="pc-pdp-buy__qty-input">
+      <input type="number" name="quantity" min="1" :value="qty" x-model="qty" class="pc-pdp-buy__qty-input" aria-label="Quantity">
       <button type="button" class="pc-pdp-buy__qty-btn" @click="qty++">+</button>
     </div>
     <button type="submit" class="btn pc-pdp-buy__cta"{% unless current.available %} disabled{% endunless %}>
@@ -292,36 +421,103 @@
   </div>
 
 {%- when 'refill_link' -%}
-  {%- if refillable or block.settings.always_show -%}
-    <a class="tlink pc-pdp-buy__refill-link" href="{{ block.settings.link | default: '/pages/refill' }}" {{ block.shopify_attributes }}>{{ block.settings.text | default: 'Or refill in store →' }}</a>
+  {%- if refillable -%}
+    <a class="tlink pc-pdp-buy__refill-link" href="{{ block.settings.link | default: '/pages/refill' }}" {{ block.shopify_attributes }}>{{ block.settings.text | default: "Or bring any bottle to our Orchard flagship and we'll refill it →" }}</a>
   {%- endif -%}
 
 {%- when 'stock_indicator' -%}
-  {%- if current.available -%}
-    <div class="pc-pdp-buy__stock" {{ block.shopify_attributes }}>{{ block.settings.text | default: '• In stock · Ships in 1-2 days' }}</div>
-  {%- endif -%}
+  {%- liquid
+    assign pickup_text = block.settings.pickup_text | default: ' · same-day pickup at Orchard before 2pm'
+    assign instock_text = block.settings.text | default: '• In stock · ships in 1–2 days'
+    assign mto_text = block.settings.made_to_order_text | default: '• Made to order · ships in 5–7 days'
+  -%}
+  {%- capture cur_stock -%}
+    {%- liquid
+      assign inv = current.inventory_quantity
+      if current.available
+        if current.inventory_management != blank and inv <= 0
+          echo mto_text
+        elsif current.inventory_management != blank and inv <= 10
+          echo '• Only '
+          echo inv
+          echo ' left'
+        else
+          echo instock_text
+          echo pickup_text
+        endif
+      endif
+    -%}
+  {%- endcapture -%}
+  <div class="pc-pdp-buy__stock" {{ block.shopify_attributes }} x-html="(window.PCStock &amp;&amp; window.PCStock[variantId]) || ''">{{ cur_stock | strip }}</div>
+  <script>
+    window.PCStock = window.PCStock || {};
+    {%- for v in product.variants -%}
+      {%- capture vline -%}
+        {%- liquid
+          assign vinv = v.inventory_quantity
+          if v.available
+            if v.inventory_management != blank and vinv <= 0
+              echo mto_text
+            elsif v.inventory_management != blank and vinv <= 10
+              echo '• Only '
+              echo vinv
+              echo ' left'
+            else
+              echo instock_text
+              echo pickup_text
+            endif
+          endif
+        -%}
+      {%- endcapture -%}
+      window.PCStock["{{ v.id }}"] = {{ vline | strip | json }};
+    {%- endfor -%}
+  </script>
 
 {%- when 'trust_circles' -%}
-  <div class="pc-pdp-buy__trust" {{ block.shopify_attributes }}>
-    <div class="pc-pdp-buy__trust-item">
-      <span class="pc-pdp-buy__trust-disc"></span>
-      <span class="pc-pdp-buy__trust-label">{{ block.settings.label_1 | default: 'Made in SG' }}</span>
+  {%- liquid
+    # Real labels from the product's icon row (first 4), falling back to the
+    # section settings when the metafields are empty.
+    assign tl = ''
+    assign t1 = product.metafields.custom.icon_row_text_1
+    assign t2 = product.metafields.custom.icon_row_text_2
+    assign t3 = product.metafields.custom.icon_row_text_3
+    assign t4 = product.metafields.custom.icon_row_text_4
+    if t1 != blank
+      assign tl = tl | append: t1 | append: '|'
+    endif
+    if t2 != blank
+      assign tl = tl | append: t2 | append: '|'
+    endif
+    if t3 != blank
+      assign tl = tl | append: t3 | append: '|'
+    endif
+    if t4 != blank
+      assign tl = tl | append: t4 | append: '|'
+    endif
+    if tl == blank
+      assign tl = block.settings.label_1 | default: 'Made in SG' | append: '|'
+      if refillable or block.settings.always_show_refillable
+        assign tl = tl | append: block.settings.label_2 | default: 'Refillable' | append: '|'
+      endif
+      assign tl = tl | append: block.settings.label_3 | default: 'Cruelty-free' | append: '|'
+      assign tl = tl | append: block.settings.label_4 | default: 'Vegan' | append: '|'
+    endif
+    assign tlist = tl | split: '|'
+  -%}
+  {%- if tlist.size > 0 -%}
+    {%- style -%}
+      .pc-pdp-buy__trust-disc { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--color-ink); display: inline-flex; align-items: center; justify-content: center; }
+      .pc-pdp-buy__trust-disc svg { width: 20px; height: 20px; }
+    {%- endstyle -%}
+    <div class="pc-pdp-buy__trust" {{ block.shopify_attributes }}>
+      {%- for label in tlist limit: 4 -%}
+        <div class="pc-pdp-buy__trust-item">
+          <span class="pc-pdp-buy__trust-disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 L10 17.5 L19 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="pc-pdp-buy__trust-label">{{ label | strip }}</span>
+        </div>
+      {%- endfor -%}
     </div>
-    {%- if refillable or block.settings.always_show_refillable -%}
-      <div class="pc-pdp-buy__trust-item">
-        <span class="pc-pdp-buy__trust-disc"></span>
-        <span class="pc-pdp-buy__trust-label">{{ block.settings.label_2 | default: 'Refillable' }}</span>
-      </div>
-    {%- endif -%}
-    <div class="pc-pdp-buy__trust-item">
-      <span class="pc-pdp-buy__trust-disc"></span>
-      <span class="pc-pdp-buy__trust-label">{{ block.settings.label_3 | default: 'Cruelty-free' }}</span>
-    </div>
-    <div class="pc-pdp-buy__trust-item">
-      <span class="pc-pdp-buy__trust-disc"></span>
-      <span class="pc-pdp-buy__trust-label">{{ block.settings.label_4 | default: 'Vegan' }}</span>
-    </div>
-  </div>
+  {%- endif -%}
 
 {%- when 'tags_band' -%}
   {%- liquid
@@ -377,5 +573,38 @@
       <div class="pc-pdp-collapse__body rte">{{ uc | metafield_tag }}</div>
     </details>
   {%- endif -%}
+
+{%- when 'gift_options' -%}
+  {%- liquid
+    assign gift_heading = block.settings.heading | default: 'Make it a gift'
+    assign msg_label = block.settings.message_label | default: 'Add a gift message (optional)'
+    assign msg_ph = block.settings.message_placeholder | default: 'Happy birthday — enjoy a little ritual on me.'
+    assign msg_max = block.settings.max_length | default: 200
+    assign direct_label = block.settings.direct_label | default: 'Send it straight to them — no prices on the packing slip'
+  -%}
+  {%- style -%}
+    .pc-pdp-gift { border: 1.5px solid var(--color-ink); background: var(--color-bg-card); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .pc-pdp-gift__title { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0; }
+    .pc-pdp-gift__field { display: flex; flex-direction: column; gap: 6px; }
+    .pc-pdp-gift__label { font-size: 13px; opacity: 0.8; }
+    .pc-pdp-gift__textarea { width: 100%; min-height: 76px; resize: vertical; border: 1.5px solid var(--color-line); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); font-size: 14px; padding: 10px 12px; }
+    .pc-pdp-gift__count { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.06em; opacity: 0.6; align-self: flex-end; }
+    .pc-pdp-gift__check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+    .pc-pdp-gift__check input { margin-top: 2px; flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--color-ink); }
+  {%- endstyle -%}
+  <div class="pc-pdp-buy__option pc-pdp-gift" x-data="{ gm: '' }" {{ block.shopify_attributes }}>
+    <p class="pc-pdp-gift__title">{{ gift_heading }}</p>
+    <div class="pc-pdp-gift__field">
+      <label class="pc-pdp-gift__label" for="pcGiftMsg">{{ msg_label }}</label>
+      <textarea id="pcGiftMsg" class="pc-pdp-gift__textarea" maxlength="{{ msg_max }}" x-model="gm" placeholder="{{ msg_ph | escape }}"></textarea>
+      {%- comment -%} nameless textarea above; the hidden input below only submits when non-empty {%- endcomment -%}
+      <input type="hidden" name="properties[Gift message]" :value="gm" :disabled="gm.trim() === ''">
+      <span class="pc-pdp-gift__count" x-text="gm.length + ' / {{ msg_max }}'">0 / {{ msg_max }}</span>
+    </div>
+    <label class="pc-pdp-gift__check">
+      <input type="checkbox" name="properties[_gift]" value="yes">
+      <span>{{ direct_label }}</span>
+    </label>
+  </div>
 
 {%- endcase -%}

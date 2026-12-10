@@ -4,22 +4,66 @@
       "type": "postcard-pdp-scent",
       "settings": {},
       "blocks": {
-        "ribbon": { "type": "ribbon", "settings": {} },
-        "title": { "type": "title", "settings": {} },
-        "description": { "type": "description", "settings": {} },
-        "rating": { "type": "rating", "settings": {} },
-        "sizes": { "type": "sizes", "settings": {} },
-        "purchase_options": { "type": "purchase_options", "settings": {} },
-        "qty_and_cta": { "type": "qty_and_cta", "settings": {} },
-        "refill_link": { "type": "refill_link", "settings": {} },
-        "stock": { "type": "stock_indicator", "settings": {} },
-        "trust_circles": { "type": "trust_circles", "settings": {} }
+        "ribbon": {
+          "type": "ribbon",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "rating": {
+          "type": "rating",
+          "settings": {}
+        },
+        "sizes": {
+          "type": "sizes",
+          "settings": {}
+        },
+        "purchase_options": {
+          "type": "purchase_options",
+          "settings": {}
+        },
+        "qty_and_cta": {
+          "type": "qty_and_cta",
+          "settings": {}
+        },
+        "refill_link": {
+          "type": "refill_link",
+          "settings": {}
+        },
+        "stock": {
+          "type": "stock_indicator",
+          "settings": {}
+        },
+        "trust_circles": {
+          "type": "trust_circles",
+          "settings": {}
+        }
       },
-      "block_order": ["ribbon", "title", "description", "rating", "sizes", "purchase_options", "qty_and_cta", "refill_link", "stock", "trust_circles"]
+      "block_order": [
+        "ribbon",
+        "title",
+        "description",
+        "rating",
+        "sizes",
+        "purchase_options",
+        "qty_and_cta",
+        "refill_link",
+        "stock",
+        "trust_circles"
+      ]
     },
     "verse_band": {
       "type": "postcard-pdp-verse-band",
-      "settings": { "quote": "Polished. Refined. Endlessly elegant.", "fallback_family": "Anywhere Fragrance" }
+      "settings": {
+        "quote": "Polished. Refined. Endlessly elegant.",
+        "fallback_family": "Anywhere Fragrance"
+      }
     },
     "scent_notes": {
       "type": "postcard-pdp-scent-notes",
@@ -31,30 +75,85 @@
     },
     "ingredients": {
       "type": "postcard-pdp-ingredients",
-      "settings": { "eyebrow": "Three things, beautifully sourced", "title": "Key ingredients." },
-      "blocks": {
-        "i1": { "type": "ingredient", "settings": { "name": "Sicilian Bergamot", "role": "Cold-pressed in Calabria · 4-month harvest", "story": "Lifts the whole composition. The brightness you smell first.", "image_caption": "sicilian bergamot · macro" } },
-        "i2": { "type": "ingredient", "settings": { "name": "Madagascar Vanilla", "role": "Ethically sourced, hand-pollinated", "story": "Carries the warm, gourmand finish. Not a candle vanilla — a tea-cup one.", "image_caption": "madagascar vanilla · macro" } },
-        "i3": { "type": "ingredient", "settings": { "name": "Earl Grey Accord", "role": "In-house tincture, steeped over 6 weeks", "story": "The hotel-lounge moment. Creamy, slightly tannic, beautifully odd.", "image_caption": "earl grey accord · macro" } }
+      "settings": {
+        "eyebrow": "Three things, beautifully sourced",
+        "title": "Key ingredients."
       },
-      "block_order": ["i1", "i2", "i3"]
+      "blocks": {
+        "i1": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Sicilian Bergamot",
+            "role": "Cold-pressed in Calabria · 4-month harvest",
+            "story": "Lifts the whole composition. The brightness you smell first.",
+            "image_caption": "sicilian bergamot · macro"
+          }
+        },
+        "i2": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Madagascar Vanilla",
+            "role": "Ethically sourced, hand-pollinated",
+            "story": "Carries the warm, gourmand finish. Not a candle vanilla — a tea-cup one.",
+            "image_caption": "madagascar vanilla · macro"
+          }
+        },
+        "i3": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Earl Grey Accord",
+            "role": "In-house tincture, steeped over 6 weeks",
+            "story": "The hotel-lounge moment. Creamy, slightly tannic, beautifully odd.",
+            "image_caption": "earl grey accord · macro"
+          }
+        }
+      },
+      "block_order": [
+        "i1",
+        "i2",
+        "i3"
+      ]
     },
     "how_to_use": {
       "type": "postcard-pdp-how-to-use",
-      "settings": { "title": "How to use." },
-      "blocks": {
-        "s1": { "type": "step", "settings": { "heading": "Spritz on linens", "body": "A pillow, a scarf, the inside of a jacket. It blooms over hours." } },
-        "s2": { "type": "step", "settings": { "heading": "On clothes", "body": "Hold the bottle a hand-span away. Two pumps, no more." } },
-        "s3": { "type": "step", "settings": { "heading": "In the room", "body": "One spray as you walk in. Like switching on a lamp." } }
+      "settings": {
+        "title": "How to use."
       },
-      "block_order": ["s1", "s2", "s3"]
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "heading": "Spritz on linens",
+            "body": "A pillow, a scarf, the inside of a jacket. It blooms over hours."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "heading": "On clothes",
+            "body": "Hold the bottle a hand-span away. Two pumps, no more."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "heading": "In the room",
+            "body": "One spray as you walk in. Like switching on a lamp."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ]
     },
     "refill_banner": {
       "type": "postcard-pdp-refill-banner",
       "settings": {
         "eyebrow": "Refill, repeat, rejoice",
         "headline": "Bring this bottle back.",
-        "body": "Top it up at our Orchard flagship. Less waste, same scent. Save 20% per refill.",
+        "body": "Top it up at our Orchard flagship. Less waste, same scent.",
         "primary_text": "See the refill list →",
         "primary_link": "/pages/refill",
         "secondary_text": "Or shop the matching refill SKU →"
@@ -64,37 +163,143 @@
       "type": "postcard-pdp-trust-circles",
       "settings": {},
       "blocks": {
-        "t1": { "type": "circle", "settings": { "short": "MADE<br>IN", "label": "Made in Singapore" } },
-        "t2": { "type": "circle", "settings": { "short": "ALUMINUM<br>FREE", "label": "Aluminum-free" } },
-        "t3": { "type": "circle", "settings": { "short": "VEGAN", "label": "Vegan" } },
-        "t4": { "type": "circle", "settings": { "short": "CRUELTY<br>FREE", "label": "Cruelty-free" } },
-        "t5": { "type": "circle", "settings": { "short": "PREGNANCY<br>SAFE", "label": "Pregnancy-safe" } },
-        "t6": { "type": "circle", "settings": { "short": "REFILL<br>ABLE", "label": "Refillable" } }
+        "t1": {
+          "type": "circle",
+          "settings": {
+            "short": "MADE<br>IN",
+            "label": "Made in Singapore"
+          }
+        },
+        "t2": {
+          "type": "circle",
+          "settings": {
+            "short": "ALUMINUM<br>FREE",
+            "label": "Aluminum-free"
+          }
+        },
+        "t3": {
+          "type": "circle",
+          "settings": {
+            "short": "VEGAN",
+            "label": "Vegan"
+          }
+        },
+        "t4": {
+          "type": "circle",
+          "settings": {
+            "short": "CRUELTY<br>FREE",
+            "label": "Cruelty-free"
+          }
+        },
+        "t5": {
+          "type": "circle",
+          "settings": {
+            "short": "PREGNANCY<br>SAFE",
+            "label": "Pregnancy-safe"
+          }
+        },
+        "t6": {
+          "type": "circle",
+          "settings": {
+            "short": "REFILL<br>ABLE",
+            "label": "Refillable"
+          }
+        }
       },
-      "block_order": ["t1", "t2", "t3", "t4", "t5", "t6"]
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ]
     },
     "pairs_with": {
       "type": "postcard-pdp-pairs-with",
       "settings": {},
       "blocks": {
-        "p1": { "type": "item", "settings": { "name": "Hand & Body Wash", "price": "$32" } },
-        "p2": { "type": "item", "settings": { "name": "Deodorant Spray", "price": "$26" } },
-        "p3": { "type": "item", "settings": { "name": "Reed Diffuser", "price": "$48" } }
+        "p1": {
+          "type": "item",
+          "settings": {
+            "name": "Hand & Body Wash",
+            "price": "$32"
+          }
+        },
+        "p2": {
+          "type": "item",
+          "settings": {
+            "name": "Deodorant Spray",
+            "price": "$26"
+          }
+        },
+        "p3": {
+          "type": "item",
+          "settings": {
+            "name": "Reed Diffuser",
+            "price": "$48"
+          }
+        }
       },
-      "block_order": ["p1", "p2", "p3"]
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ]
     },
-    "reviews": { "type": "postcard-pdp-reviews-section", "settings": {} },
+    "reviews": {
+      "type": "postcard-pdp-reviews-section",
+      "settings": {}
+    },
     "faq": {
       "type": "postcard-pdp-faq-section",
-      "settings": { "title": "Questions?" },
-      "blocks": {
-        "q1": { "type": "faq", "settings": { "q": "Where can I spray it?", "a": "On skin, on linens, in the room, on a scarf, on the inside of your jacket. Not in your eyes." } },
-        "q2": { "type": "faq", "settings": { "q": "How long does the scent last?", "a": "4–6 hours on skin, 8–10 on fabric. It softens beautifully — never fades to nothing." } },
-        "q3": { "type": "faq", "settings": { "q": "Will I smell like a hotel? In a good way?", "a": "In an excellent way. Bright bergamot, soft vanilla, never sweet. Reads polished, not perfumed." } },
-        "q4": { "type": "faq", "settings": { "q": "Full ingredients (INCI)", "a": "Alcohol Denat., Aqua, Parfum (Bergamot, Orange Blossom, Earl Grey accord, Vanilla, Apricot, White Musk), Limonene, Linalool, Citral. IFRA compliant." } },
-        "q5": { "type": "faq", "settings": { "q": "Is it pregnancy safe?", "a": "Yes — no essential oils above safe thresholds. Always check with your doctor for your specific pregnancy." } }
+      "settings": {
+        "title": "Questions?"
       },
-      "block_order": ["q1", "q2", "q3", "q4", "q5"]
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "q": "Where can I spray it?",
+            "a": "On skin, on linens, in the room, on a scarf, on the inside of your jacket. Not in your eyes."
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "q": "How long does the scent last?",
+            "a": "4–6 hours on skin, 8–10 on fabric. It softens beautifully — never fades to nothing."
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "q": "Will I smell like a hotel? In a good way?",
+            "a": "In an excellent way. Bright bergamot, soft vanilla, never sweet. Reads polished, not perfumed."
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "q": "Full ingredients (INCI)",
+            "a": "Alcohol Denat., Aqua, Parfum (Bergamot, Orange Blossom, Earl Grey accord, Vanilla, Apricot, White Musk), Limonene, Linalool, Citral. IFRA compliant."
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "q": "Is it pregnancy safe?",
+            "a": "Yes — no essential oils above safe thresholds. Always check with your doctor for your specific pregnancy."
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ]
     }
   },
   "order": [

@@ -83,7 +83,8 @@
         {%- endfor -%}
       </div>
       {%- if section.settings.copyright != blank -%}
-        {%- assign copyline = section.settings.copyright | replace: '[year]', 'now' | date: '%Y' -%}
+        {%- assign year = 'now' | date: '%Y' -%}
+        {%- assign copyline = section.settings.copyright | replace: '[year]', year -%}
         <div class="pc-footer__copy">{{ copyline }}</div>
       {%- endif -%}
     </div>
