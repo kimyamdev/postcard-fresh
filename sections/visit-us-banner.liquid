@@ -1,0 +1,462 @@
+{%- comment -%}
+  Visit us banner — reusable "where to find us" band with location tabs.
+  Each `location` block is a tab (a pop-up or a permanent store). `media` blocks
+  belong to the nearest location block above them. The next pop-up only needs a new
+  location block + its media + copy in the theme editor.
+
+  - Pop-up locations carry start_iso/end_iso and only render between those dates;
+    dateless locations (the flagship) always render. Default tab = first live
+    location. If only one location is live the tablist is hidden and it shows alone
+    (so on 1 Jan this becomes flagship-only with no edit). Page caching can delay
+    the date flip by a few hours.
+  - ?visit=<handle> preselects a tab (client-side), for email/Instagram links.
+  - A location with no media blocks falls back to the refill shop-front illustration
+    + its media_note (the flagship, until store photos exist).
+
+  Design system: reuses .eyebrow .script .h-display .btn .tlink .ph .postmark from
+  tokens.css; all else in assets/section-visit-us-banner.css. No global/other-section
+  CSS touched.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign today = 'now' | date: '%Y-%m-%d'
+
+  assign live_count = 0
+  assign default_id = ''
+  for block in section.blocks
+    if block.type == 'location'
+      assign lb = block.settings
+      assign live = true
+      if lb.start_iso != blank and today < lb.start_iso
+        assign live = false
+      endif
+      if lb.end_iso != blank and today > lb.end_iso
+        assign live = false
+      endif
+      if live
+        assign live_count = live_count | plus: 1
+        if default_id == ''
+          assign default_id = block.id
+        endif
+      endif
+    endif
+  endfor
+
+  assign tabbed = false
+  if live_count > 1
+    assign tabbed = true
+  endif
+-%}
+
+{%- if live_count > 0 -%}
+{{ 'section-visit-us-banner.css' | asset_url | stylesheet_tag }}
+
+<section class="vb" data-vb data-tabbed="{{ tabbed }}" aria-label="{{ s.label | default: 'Visit us' | escape }}">
+  <div class="vb__tabrow">
+    {%- if tabbed -%}
+      <div class="vb__tablist" role="tablist" aria-label="{{ 'sections.visit_us_banner.tablist' | t }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'location' -%}
+            {%- liquid
+              assign lb = block.settings
+              assign live = true
+              if lb.start_iso != blank and today < lb.start_iso
+                assign live = false
+              endif
+              if lb.end_iso != blank and today > lb.end_iso
+                assign live = false
+              endif
+            -%}
+            {%- if live -%}
+              {%- assign on = false -%}{%- if block.id == default_id -%}{%- assign on = true -%}{%- endif -%}
+              <button
+                type="button" role="tab" class="vb__tab{% if on %} is-active{% endif %}"
+                id="tab-{{ section.id }}-{{ block.id }}"
+                data-vb-tab="{{ lb.handle | default: block.id | escape }}"
+                aria-selected="{% if on %}true{% else %}false{% endif %}"
+                aria-controls="panel-{{ section.id }}-{{ block.id }}"
+                tabindex="{% if on %}0{% else %}-1{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                <span class="vb__tab-name vb__tab-name--d">{{ lb.tab_name | default: 'Location' | escape }}</span>
+                {%- if lb.tab_name_mobile != blank -%}<span class="vb__tab-name vb__tab-name--m">{{ lb.tab_name_mobile | escape }}</span>{%- endif -%}
+                {%- if lb.tab_tag != blank -%}<span class="vb__tab-tag">{{ lb.tab_tag | escape }}</span>{%- endif -%}
+              </button>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    <span class="eyebrow vb__label">{{ s.label | default: 'Visit us · Singapore' | escape }}</span>
+  </div>
+
+  <div class="vb__panels">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'location' -%}
+        {%- liquid
+          assign lb = block.settings
+          assign live = true
+          if lb.start_iso != blank and today < lb.start_iso
+            assign live = false
+          endif
+          if lb.end_iso != blank and today > lb.end_iso
+            assign live = false
+          endif
+        -%}
+        {%- if live -%}
+          {%- assign loc_index = forloop.index0 -%}
+          {%- assign on = false -%}{%- if block.id == default_id -%}{%- assign on = true -%}{%- endif -%}
+
+          {%- comment -%} count this location's media (blocks after it, until the next location) {%- endcomment -%}
+          {%- assign loc_media_count = 0 -%}
+          {%- for mb in section.blocks -%}
+            {%- if forloop.index0 <= loc_index -%}{%- continue -%}{%- endif -%}
+            {%- if mb.type == 'location' -%}{%- break -%}{%- endif -%}
+            {%- if mb.type == 'media' -%}{%- assign loc_media_count = loc_media_count | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign use_illustration = false -%}
+          {%- if loc_media_count == 0 -%}{%- assign use_illustration = true -%}{%- assign total = 1 -%}{%- else -%}{%- assign total = loc_media_count -%}{%- endif -%}
+          {%- assign total_str = total | prepend: '0' -%}
+
+          {%- comment -%} postmark big-line size: shrink for long lines like "10am–9.30pm" {%- endcomment -%}
+          {%- assign pm_big_len = lb.postmark_big | strip | size -%}
+          {%- assign pm_small = false -%}
+          {%- if lb.postmark_big contains '.' or lb.postmark_big contains ':' or pm_big_len > 9 -%}{%- assign pm_small = true -%}{%- endif -%}
+
+          {%- comment -%} highlight big-line size: shrink when it's long enough to wrap {%- endcomment -%}
+          {%- assign hl_big_len = lb.highlight_big | strip | size -%}
+          {%- assign hl_long = false -%}{%- if hl_big_len > 10 -%}{%- assign hl_long = true -%}{%- endif -%}
+
+          <div
+            class="vb__panel{% if on %} is-active{% endif %}"
+            data-vb-panel="{{ lb.handle | default: block.id | escape }}"
+            {% if tabbed %}role="tabpanel" id="panel-{{ section.id }}-{{ block.id }}" aria-labelledby="tab-{{ section.id }}-{{ block.id }}"{% unless on %} aria-hidden="true"{% endunless %}{% endif %}
+          >
+            {%- comment -%} ---- MEDIA STACK ---- {%- endcomment -%}
+            <div class="vb__media">
+              <div class="vb__card">
+                <div class="vb__frame ph">
+                  {%- if use_illustration -%}
+                    <div class="vb__slide is-active" data-slide="0">
+                      <div class="vb__illo">{%- render 'illustration-refill-shopfront' -%}</div>
+                      {%- if lb.illustration_label != blank -%}<span class="vb__tag">{{ lb.illustration_label | escape }}</span>{%- endif -%}
+                    </div>
+                  {%- else -%}
+                    {%- assign mi = 0 -%}
+                    {%- for mb in section.blocks -%}
+                      {%- if forloop.index0 <= loc_index -%}{%- continue -%}{%- endif -%}
+                      {%- if mb.type == 'location' -%}{%- break -%}{%- endif -%}
+                      {%- if mb.type == 'media' -%}
+                        {%- assign mi = mi | plus: 1 -%}
+                        {%- liquid
+                          assign mbs = mb.settings
+                          assign focal_pos = '50% 50%'
+                          case mbs.focal
+                            when 'top'
+                              assign focal_pos = '50% 0%'
+                            when 'bottom'
+                              assign focal_pos = '50% 100%'
+                          endcase
+                          if mbs.image != blank and mbs.image.presentation.focal_point != blank
+                            assign focal_pos = mbs.image.presentation.focal_point
+                          endif
+                          assign mlabel = mbs.label | default: 'Photo'
+                          assign eager = false
+                          if on and forloop.first
+                            assign eager = true
+                          endif
+                        -%}
+                        <div class="vb__slide{% if mi == 1 %} is-active{% endif %}" data-slide="{{ mi | minus: 1 }}"{% if mi > 1 %} hidden{% endif %}>
+                          {%- if mbs.video != blank -%}
+                            {%- assign poster = mbs.video.preview_image | default: mbs.image -%}
+                            <video class="vb__video" playsinline loop muted preload="none"{% if poster != blank %} poster="{{ poster | image_url: width: 1100 }}"{% endif %} aria-label="{{ mbs.alt | default: mlabel | escape }}">
+                              {%- for src in mbs.video.sources -%}<source src="{{ src.url }}" type="{{ src.mime_type }}">{%- endfor -%}
+                            </video>
+                            <button type="button" class="vb__play" aria-label="{{ 'sections.visit_us_banner.play' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></button>
+                          {%- elsif mbs.image != blank -%}
+                            <img class="vb__img" src="{{ mbs.image | image_url: width: 1100 }}" srcset="{{ mbs.image | image_url: width: 520 }} 520w, {{ mbs.image | image_url: width: 760 }} 760w, {{ mbs.image | image_url: width: 1100 }} 1100w" sizes="(min-width: 1000px) 520px, 90vw" width="{{ mbs.image.width }}" height="{{ mbs.image.height }}" alt="{{ mbs.alt | default: mlabel | escape }}" style="object-position: {{ focal_pos }};" {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+                          {%- else -%}
+                            <span class="vb__ph-label">{{ mlabel | escape }}</span>
+                          {%- endif -%}
+                          <span class="vb__tag">{{ mlabel | escape }}</span>
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                </div>
+
+                <div class="vb__caption">
+                  <span class="vb__caption-left">{{ lb.card_caption_left | default: 'Postcard' | escape }}</span>
+                  <span class="vb__num" aria-hidden="true" data-vb-num data-total="{{ total_str }}">{{ 'sections.visit_us_banner.no' | t }} 01 {{ 'sections.visit_us_banner.of' | t }} {{ total_str }}</span>
+                </div>
+
+                {%- if lb.postmark_small != blank or lb.postmark_big != blank -%}
+                  {%- assign pm_aria = lb.postmark_small | strip | append: ', ' | append: lb.postmark_big | strip -%}
+                  <span class="postmark postmark--yellow vb__postmark{% if pm_small %} vb__postmark--sm{% endif %}" role="img" aria-label="{{ pm_aria | escape }}">
+                    <span class="vb__postmark-ring" aria-hidden="true"></span>
+                    {%- if lb.postmark_small != blank -%}<span class="vb__postmark-top">{{ lb.postmark_small | escape }}</span>{%- endif -%}
+                    {%- if lb.postmark_big != blank -%}<span class="vb__postmark-big">{{ lb.postmark_big | escape }}</span>{%- endif -%}
+                  </span>
+                {%- endif -%}
+              </div>
+
+              {%- if loc_media_count >= 2 -%}
+                <div class="vb__thumbs" role="group" aria-label="{{ 'sections.visit_us_banner.gallery' | t }}" style="grid-template-columns: repeat({{ loc_media_count }}, minmax(0, 1fr));">
+                  {%- assign ti = 0 -%}
+                  {%- for mb in section.blocks -%}
+                    {%- if forloop.index0 <= loc_index -%}{%- continue -%}{%- endif -%}
+                    {%- if mb.type == 'location' -%}{%- break -%}{%- endif -%}
+                    {%- if mb.type == 'media' -%}
+                      {%- assign ti = ti | plus: 1 -%}
+                      {%- assign mbs = mb.settings -%}
+                      {%- assign mlabel = mbs.label_mobile | default: mbs.label | default: 'Photo' -%}
+                      {%- assign longlabel = mbs.label | default: mlabel -%}
+                      <button type="button" class="vb__thumb ph{% if ti == 1 %} is-active{% endif %}" data-vb-thumb="{{ ti | minus: 1 }}" aria-pressed="{% if ti == 1 %}true{% else %}false{% endif %}" aria-label="{{ 'sections.visit_us_banner.show_photo' | t: n: ti, label: longlabel }}">
+                        {%- if mbs.video != blank -%}
+                          {%- assign poster = mbs.video.preview_image | default: mbs.image -%}
+                          {%- if poster != blank -%}<img src="{{ poster | image_url: width: 200 }}" alt="" width="200" height="84" loading="lazy">{%- endif -%}
+                          <span class="vb__thumb-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
+                        {%- elsif mbs.image != blank -%}
+                          <img src="{{ mbs.image | image_url: width: 200 }}" alt="" width="200" height="84" loading="lazy">
+                        {%- else -%}
+                          <span class="vb__thumb-label">{{ mlabel | escape }}</span>
+                        {%- endif -%}
+                      </button>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- elsif lb.media_note != blank -%}
+                <p class="vb__note">{{ lb.media_note | escape }}</p>
+              {%- endif -%}
+            </div>
+
+            {%- comment -%} ---- CONTENT COLUMN ---- {%- endcomment -%}
+            <div class="vb__content">
+              {%- if lb.eyebrow != blank -%}
+                <p class="eyebrow vb__eyebrow">
+                  <span class="vb__eyebrow--d">{{ lb.eyebrow | escape }}</span>
+                  {%- if lb.eyebrow_mobile != blank -%}<span class="vb__eyebrow--m">{{ lb.eyebrow_mobile | escape }}</span>{%- endif -%}
+                </p>
+              {%- endif -%}
+              {%- if lb.script_line != blank -%}<p class="script vb__script">{{ lb.script_line | escape }}</p>{%- endif -%}
+              {%- if lb.heading != blank -%}<h2 class="h-display vb__heading">{{ lb.heading | escape }}</h2>{%- endif -%}
+              {%- if lb.text != blank -%}<p class="vb__text">{{ lb.text | escape }}</p>{%- endif -%}
+
+              <dl class="vb__ticket">
+                <div class="vb__cell">
+                  <dt class="vb__cell-label">{{ lb.where_title | default: 'Where' | escape }}</dt>
+                  <dd class="vb__cell-text">{%- assign wl = lb.where_line | newline_to_br | split: '<br />' -%}{%- for ln in wl -%}{%- assign lns = ln | strip -%}{%- if lns != blank -%}{%- if forloop.first -%}<strong>{{ lns | escape }}</strong>{%- else -%}<br>{{ lns | escape }}{%- endif -%}{%- endif -%}{%- endfor -%}</dd>
+                </div>
+                <div class="vb__cell">
+                  <dt class="vb__cell-label">{{ lb.when_title | default: 'When' | escape }}</dt>
+                  <dd class="vb__cell-text">{%- assign nl = lb.when_line | newline_to_br | split: '<br />' -%}{%- for ln in nl -%}{%- assign lns = ln | strip -%}{%- if lns != blank -%}{%- if forloop.first -%}<strong>{{ lns | escape }}</strong>{%- else -%}<br>{{ lns | escape }}{%- endif -%}{%- endif -%}{%- endfor -%}</dd>
+                </div>
+                <div class="vb__cell">
+                  <dt class="vb__cell-label">{{ 'sections.visit_us_banner.shelves' | t }}</dt>
+                  <dd class="vb__cell-text">{{ lb.shelves | escape }}</dd>
+                </div>
+              </dl>
+
+              {%- if lb.show_highlight and lb.highlight_big != blank or lb.show_highlight and lb.highlight_text != blank -%}
+                <div class="vb__highlight{% if hl_long %} vb__highlight--long{% endif %}">
+                  {%- if lb.highlight_big != blank -%}<span class="vb__highlight-big">{{ lb.highlight_big | escape }}</span>{%- endif -%}
+                  {%- if lb.highlight_text != blank -%}<span class="vb__highlight-text">{{ lb.highlight_text }}</span>{%- endif -%}
+                </div>
+              {%- endif -%}
+
+              <div class="vb__actions">
+                {%- if lb.button_label != blank -%}
+                  {%- assign maps = lb.maps_url | default: '#' -%}
+                  <a class="btn vb__cta" href="{{ maps }}" target="_blank" rel="noopener">{{ lb.button_label | escape }}</a>
+                {%- endif -%}
+                {%- if lb.link_label != blank and lb.link_url != blank -%}
+                  <a class="tlink vb__link" href="{{ lb.link_url }}">{{ lb.link_label | escape }}</a>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    document.querySelectorAll('.vb[data-vb]:not([data-vb-ready])').forEach(function (vb) {
+      vb.setAttribute('data-vb-ready', '');
+      var tabs = Array.prototype.slice.call(vb.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(vb.querySelectorAll('.vb__panel'));
+
+      function panelFor(key) {
+        for (var i = 0; i < panels.length; i++) { if (panels[i].getAttribute('data-vb-panel') === key) return panels[i]; }
+        return null;
+      }
+      function resetGallery(panel) {
+        if (!panel) return;
+        var slides = panel.querySelectorAll('[data-slide]');
+        var thumbs = panel.querySelectorAll('[data-vb-thumb]');
+        slides.forEach(function (sl, i) {
+          var first = i === 0;
+          sl.classList.toggle('is-active', first);
+          if (first) { sl.removeAttribute('hidden'); } else {
+            sl.setAttribute('hidden', '');
+            var v = sl.querySelector('video'); if (v && !v.paused) v.pause();
+          }
+        });
+        thumbs.forEach(function (t, i) { t.classList.toggle('is-active', i === 0); t.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); });
+        var num = panel.querySelector('[data-vb-num]');
+        if (num) { setNum(num, 1); }
+      }
+      function setNum(num, n) {
+        var parts = num.textContent.trim().split(/\s+/);
+        var noWord = parts[0] || 'No.', ofWord = parts.length >= 4 ? parts[2] : 'of', total = num.getAttribute('data-total');
+        num.textContent = noWord + ' ' + (n < 10 ? '0' + n : n) + ' ' + ofWord + ' ' + total;
+      }
+
+      // ---- Gallery (per panel) ----
+      panels.forEach(function (panel) {
+        var slides = panel.querySelectorAll('[data-slide]');
+        var num = panel.querySelector('[data-vb-num]');
+        panel.querySelectorAll('[data-vb-thumb]').forEach(function (t, idx) {
+          t.addEventListener('click', function () {
+            slides.forEach(function (sl, i) {
+              var on = i === idx;
+              sl.classList.toggle('is-active', on);
+              if (on) sl.removeAttribute('hidden'); else { sl.setAttribute('hidden', ''); var v = sl.querySelector('video'); if (v && !v.paused) v.pause(); }
+            });
+            panel.querySelectorAll('[data-vb-thumb]').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+            if (num) setNum(num, idx + 1);
+          });
+        });
+        // video play
+        slides.forEach(function (sl) {
+          var btn = sl.querySelector('.vb__play'), v = sl.querySelector('video');
+          if (btn && v) btn.addEventListener('click', function () { v.controls = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); btn.hidden = true; });
+        });
+      });
+
+      // ---- Tabs ----
+      if (tabs.length > 1) {
+        function activate(tab, focus) {
+          var key = tab.getAttribute('data-vb-tab');
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.setAttribute('tabindex', on ? '0' : '-1');
+            t.classList.toggle('is-active', on);
+          });
+          panels.forEach(function (p) {
+            var on = p.getAttribute('data-vb-panel') === key;
+            p.classList.toggle('is-active', on);
+            if (on) { p.removeAttribute('aria-hidden'); resetGallery(p); } else { p.setAttribute('aria-hidden', 'true'); }
+          });
+          if (focus) tab.focus();
+        }
+        tabs.forEach(function (tab, i) {
+          tab.addEventListener('click', function () { activate(tab, false); });
+          tab.addEventListener('keydown', function (e) {
+            var idx = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') idx = (i + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') idx = (i - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') idx = 0;
+            else if (e.key === 'End') idx = tabs.length - 1;
+            if (idx !== null) { e.preventDefault(); activate(tabs[idx], true); }
+          });
+        });
+        // ?visit=<handle> preselect
+        try {
+          var want = new URLSearchParams(window.location.search).get('visit');
+          if (want) { for (var i = 0; i < tabs.length; i++) { if (tabs[i].getAttribute('data-vb-tab') === want) { activate(tabs[i], false); break; } } }
+        } catch (e) {}
+      }
+    });
+  })();
+</script>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Visit us banner",
+  "tag": "section",
+  "class": "section-visit-us-banner",
+  "max_blocks": 30,
+  "settings": [
+    { "type": "paragraph", "content": "A tabbed \"where to find us\" banner. Each Location block is a tab; Media blocks belong to the nearest Location above them. Pop-up locations with a start/end date only show between those dates; a location with no dates always shows. When only one location is live, the tabs hide and it shows alone. (Page caching can delay the date flip a few hours.) Add ?visit=<handle> to a link to open a specific tab." },
+    { "type": "text", "id": "label", "label": "Label", "default": "Visit us · Singapore" }
+  ],
+  "blocks": [
+    {
+      "type": "location",
+      "name": "Location",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "handle", "label": "Handle (for ?visit= links)", "info": "e.g. flagship, popup-new-bahru" },
+        { "type": "header", "content": "Tab" },
+        { "type": "text", "id": "tab_name", "label": "Tab name", "default": "Pop-up · New Bahru" },
+        { "type": "text", "id": "tab_name_mobile", "label": "Tab name (mobile)" },
+        { "type": "text", "id": "tab_tag", "label": "Tab tag", "default": "December only" },
+        { "type": "header", "content": "Dates (optional — pop-ups only)" },
+        { "type": "text", "id": "start_iso", "label": "Start date (ISO)", "info": "YYYY-MM-DD. Leave blank for a permanent location." },
+        { "type": "text", "id": "end_iso", "label": "End date (ISO)", "info": "YYYY-MM-DD. Leave blank for a permanent location." },
+        { "type": "header", "content": "Copy" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "December pop-up · Now open" },
+        { "type": "text", "id": "eyebrow_mobile", "label": "Eyebrow (mobile)" },
+        { "type": "text", "id": "script_line", "label": "Script line", "default": "wish you were here." },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "You've reached: New Bahru" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "All December, our pop-up at The Factory Block is your nearest destination for self care. Smell every world, wrap up a gift, and take a little something home." },
+        { "type": "header", "content": "Details ticket" },
+        { "type": "text", "id": "where_title", "label": "Where — label", "default": "Where" },
+        { "type": "textarea", "id": "where_line", "label": "Where — text", "info": "First line is bold.", "default": "The Factory Block, New Bahru\n58 Kim Yam Road" },
+        { "type": "text", "id": "when_title", "label": "When — label", "default": "When" },
+        { "type": "textarea", "id": "when_line", "label": "When — text", "info": "First line is bold.", "default": "1–31 December\nDaily, 10am–10pm" },
+        { "type": "text", "id": "shelves", "label": "On the shelves", "default": "Ritual In A Box · Anywhere Fragrance & body · Merch" },
+        { "type": "header", "content": "Highlight strip" },
+        { "type": "checkbox", "id": "show_highlight", "label": "Show highlight strip", "default": true },
+        { "type": "text", "id": "highlight_big", "label": "Highlight — big", "default": "10% off" },
+        { "type": "richtext", "id": "highlight_text", "label": "Highlight — text", "default": "<p><strong>Pop-up exclusive.</strong> Sign up with us at the pop-up and get 10% off your first order.</p>" },
+        { "type": "header", "content": "Card, postmark & media note" },
+        { "type": "text", "id": "card_caption_left", "label": "Card caption (left)", "default": "Postcard · New Bahru" },
+        { "type": "text", "id": "postmark_small", "label": "Postmark — small line", "default": "Open daily" },
+        { "type": "text", "id": "postmark_big", "label": "Postmark — big line", "default": "1–31 Dec" },
+        { "type": "text", "id": "illustration_label", "label": "Illustration label", "info": "Shown on the card when the location has no media blocks (falls back to the refill shop-front illustration)." },
+        { "type": "text", "id": "media_note", "label": "Media note", "info": "Shown under the card when the location has fewer than 2 media (e.g. \"Store photos coming soon\")." },
+        { "type": "header", "content": "Buttons" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Get directions →" },
+        { "type": "url", "id": "maps_url", "label": "Button URL (maps)" },
+        { "type": "text", "id": "link_label", "label": "Text link label", "default": "Shop the ranges" },
+        { "type": "url", "id": "link_url", "label": "Text link URL" }
+      ]
+    },
+    {
+      "type": "media",
+      "name": "Media",
+      "settings": [
+        { "type": "paragraph", "content": "Belongs to the nearest Location above. Max 6 per location." },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "video", "id": "video", "label": "Video (optional)", "info": "Poster + play; muted, inline, looped; never autoplays with sound." },
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "text", "id": "label_mobile", "label": "Short label (mobile)" },
+        { "type": "text", "id": "alt", "label": "Alt text" },
+        { "type": "select", "id": "focal", "label": "Focal point", "default": "centre", "info": "Coarse crop. For precise framing, set the image's focal point in Files — it takes priority.", "options": [
+          { "value": "top", "label": "Top" },
+          { "value": "centre", "label": "Centre" },
+          { "value": "bottom", "label": "Bottom" }
+        ] }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Visit us banner",
+      "blocks": [
+        { "type": "location" },
+        { "type": "media" }, { "type": "media" }, { "type": "media" }, { "type": "media" }, { "type": "media" },
+        { "type": "location", "settings": { "handle": "flagship", "tab_name": "Flagship · Takashimaya", "tab_name_mobile": "Flagship · Taka", "tab_tag": "All year", "eyebrow": "Our flagship · Orchard · Open all week", "eyebrow_mobile": "Our flagship · Orchard", "script_line": "come say hi.", "heading": "You've reached: Takashimaya", "text": "Our home in Orchard, open seven days a week. The full range on the shelves, gifts wrapped while you wait, and the refill bar where your bottles start their next journey.", "where_line": "Takashimaya Shopping Centre\n391 Orchard Road · [Level / unit]", "when_line": "Open daily\n10am–9.30pm", "shelves": "The full range · Gift sets · Refill bar", "highlight_big": "Refill & Repeat", "highlight_text": "<p><strong>Bring any bottle,</strong> ours or someone else's. We sterilise it and fill it in front of you.</p>", "card_caption_left": "Postcard · Takashimaya", "postmark_big": "10am–9.30pm", "illustration_label": "The flagship, Orchard", "media_note": "Store photos coming soon · illustration for now", "button_label": "Get directions →", "link_label": "How refills work" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

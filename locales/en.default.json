@@ -276,6 +276,15 @@
     }
   },
   "sections": {
+    "visit_us_banner": {
+      "tablist": "Where to find us",
+      "no": "No.",
+      "of": "of",
+      "shelves": "On the shelves",
+      "gallery": "Location photos",
+      "show_photo": "Show photo {{ n }}, {{ label }}",
+      "play": "Play the video"
+    },
     "announcements": {
       "previous_announcement": "Previous announcement",
       "next_announcement": "Next announcement",
